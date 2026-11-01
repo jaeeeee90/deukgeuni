@@ -3,6 +3,7 @@ import RoomCard from '../components/RoomCard.jsx'
 import RoomIcon from '../components/RoomIcon.jsx'
 import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
 import { roomIconOptions } from '../features/rooms/roomData.js'
+import { STATISTICS_NOTICE } from './pageContent.js'
 
 export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, roomError, roomLoading, rooms }) {
   return (
@@ -96,28 +97,32 @@ export function CreateRoomPage({ currentUser, onCreateRoom, roomSaving }) {
 
 export function StatisticsPage() {
   return (
-    <section className="page-section" aria-labelledby="stats-heading">
+    <section className="page-section statistics-page" aria-labelledby="stats-heading">
       <p className="section-kicker">YOUR PROGRESS</p>
       <h1 className="page-title" id="stats-heading">운동 통계</h1>
-      <p className="page-description">차곡차곡 쌓이는 나의 운동 기록</p>
-      <div className="stat-grid">
-        {['운동 횟수', '총 운동량', '최고 중량'].map((label) => (
-          <div className="stat-card" key={label}>
-            <span className="stat-card__label">{label}</span>
-            <span className="stat-card__value">--</span>
-          </div>
-        ))}
+      <div className="statistics-notice" role="status">
+        <span className="statistics-notice__icon" aria-hidden="true">✦</span>
+        <p>{STATISTICS_NOTICE}</p>
       </div>
-      <div className="chart-placeholder">
-        <span className="chart-placeholder__icon" aria-hidden="true">↗</span>
-        <span>성장 그래프를 준비하고 있어요.</span>
-      </div>
-      <p className="page-footnote">운동 통계는 기록 기능과 함께 다음 단계에서 제공됩니다.</p>
     </section>
   )
 }
 
-export function SettingsPage() {
+export function SettingsPage({ onSignOut }) {
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
+
+  const signOut = async () => {
+    setSigningOut(true)
+    setSignOutError('')
+    try {
+      const result = await onSignOut?.()
+      if (result?.error) setSignOutError(result.error)
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
   return (
     <section className="page-section" aria-labelledby="settings-heading">
       <p className="section-kicker">PREFERENCES</p>
@@ -139,6 +144,10 @@ export function SettingsPage() {
         ))}
       </div>
       <p className="page-footnote">계정 및 앱 설정 기능은 다음 단계에서 준비할게요.</p>
+      {signOutError && <p className="field-error settings-error" role="alert">{signOutError}</p>}
+      <button className="settings-logout-button" disabled={signingOut} type="button" onClick={signOut}>
+        {signingOut ? '로그아웃 중…' : '로그아웃'}
+      </button>
     </section>
   )
 }

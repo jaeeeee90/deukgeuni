@@ -51,7 +51,7 @@ function getInitialPendingInviteToken() {
   return token ?? ''
 }
 
-function AuthenticatedApp({ authProfile, authUser, onClearInvite, pendingInviteToken }) {
+function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pendingInviteToken }) {
   const [activeScreen, setActiveScreen] = useState('home')
   const [selectedRoomId, setSelectedRoomId] = useState(null)
   const [currentUserId, setCurrentUserId] = useState(initialCurrentUserId)
@@ -182,6 +182,7 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, pendingInviteT
             rooms={allRooms}
             roomSaving={remoteRoomStore.saving}
             onRoomInvitationAccepted={refreshRoomsAfterInvitation}
+            onSignOut={onSignOut}
           />
         )}
       </main>
@@ -203,7 +204,7 @@ function App() {
   if (!auth.user || auth.profileError || !auth.isConfigured) {
     return <AuthPage auth={auth} invitePending={pendingInviteToken !== null} />
   }
-  return <AuthenticatedApp authProfile={auth.profile} authUser={auth.user} onClearInvite={clearInvite} pendingInviteToken={pendingInviteToken} />
+  return <AuthenticatedApp authProfile={auth.profile} authUser={auth.user} onClearInvite={clearInvite} onSignOut={auth.signOut} pendingInviteToken={pendingInviteToken} />
 }
 
 export default App
