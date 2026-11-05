@@ -1,19 +1,25 @@
 import { useState } from 'react'
+import { getPasswordConfirmationMessage } from './authData.js'
 
 function AuthPage({ auth, invitePending = false }) {
   const [mode, setMode] = useState('sign-in')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   const isSignUp = mode === 'sign-up'
+  const passwordConfirmationMessage = isSignUp
+    ? getPasswordConfirmationMessage(password, passwordConfirmation)
+    : ''
   const submit = async (event) => {
     event.preventDefault()
     setError('')
     setNotice('')
+    if (isSignUp && password !== passwordConfirmation) return
     setSubmitting(true)
     const result = isSignUp
       ? await auth.signUp({ displayName: displayName.trim(), email: email.trim(), password })
@@ -34,6 +40,7 @@ function AuthPage({ auth, invitePending = false }) {
     setMode((current) => current === 'sign-in' ? 'sign-up' : 'sign-in')
     setError('')
     setNotice('')
+    setPasswordConfirmation('')
   }
 
   if (!auth.isConfigured) return <section className="auth-page"><div className="auth-brand-mark" aria-hidden="true">ㄷ</div><p className="eyebrow">SUPABASE SETUP</p><h1>득근이 설정이 필요해요</h1><p className="auth-description">`.env.local`에 Supabase 환경변수를 설정한 뒤 개발 서버를 다시 시작해 주세요.</p><div className="auth-help"><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_PUBLISHABLE_KEY</code></div></section>
@@ -51,6 +58,10 @@ function AuthPage({ auth, invitePending = false }) {
         {isSignUp && <label className="auth-field"><span>표시 이름</span><input autoComplete="name" maxLength="30" required value={displayName} onChange={(event) => setDisplayName(event.target.value)} /></label>}
         <label className="auth-field"><span>이메일</span><input autoComplete="email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         <label className="auth-field"><span>비밀번호</span><input autoComplete={isSignUp ? 'new-password' : 'current-password'} minLength="6" required type="password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        {isSignUp && <>
+          <label className="auth-field"><span>비밀번호 확인</span><input autoComplete="new-password" required type="password" value={passwordConfirmation} onChange={(event) => setPasswordConfirmation(event.target.value)} /></label>
+          {passwordConfirmationMessage && <p className={password === passwordConfirmation ? 'auth-notice auth-password-match' : 'auth-error'} role="status">{passwordConfirmationMessage}</p>}
+        </>}
         {(error || auth.error) && <p className="auth-error" role="alert">{error || auth.error}</p>}
         {notice && <p className="auth-notice" role="status">{notice}</p>}
         <button className="auth-submit" disabled={submitting} type="submit">{submitting ? '처리 중…' : isSignUp ? '회원가입' : '로그인'}</button>
