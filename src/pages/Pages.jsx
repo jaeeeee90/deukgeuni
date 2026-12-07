@@ -2,8 +2,8 @@ import { useState } from 'react'
 import RoomCard from '../components/RoomCard.jsx'
 import RoomIcon from '../components/RoomIcon.jsx'
 import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
+import StatisticsFeaturePage from '../features/statistics/StatisticsPage.jsx'
 import { roomIconOptions } from '../features/rooms/roomData.js'
-import { STATISTICS_NOTICE } from './pageContent.js'
 
 export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, roomError, roomLoading, rooms }) {
   return (
@@ -95,17 +95,8 @@ export function CreateRoomPage({ currentUser, onCreateRoom, roomSaving }) {
   )
 }
 
-export function StatisticsPage() {
-  return (
-    <section className="page-section statistics-page" aria-labelledby="stats-heading">
-      <p className="section-kicker">YOUR PROGRESS</p>
-      <h1 className="page-title" id="stats-heading">운동 통계</h1>
-      <div className="statistics-notice" role="status">
-        <span className="statistics-notice__icon" aria-hidden="true">✦</span>
-        <p>{STATISTICS_NOTICE}</p>
-      </div>
-    </section>
-  )
+export function StatisticsPage(props) {
+  return <StatisticsFeaturePage {...props} />
 }
 
 export function SettingsPage({ onSignOut }) {
