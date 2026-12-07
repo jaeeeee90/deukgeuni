@@ -2,6 +2,7 @@ import { useState } from 'react'
 import RoomCard from '../components/RoomCard.jsx'
 import RoomIcon from '../components/RoomIcon.jsx'
 import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
+import AiConnectionTest from '../features/ai/AiConnectionTest.jsx'
 import StatisticsFeaturePage from '../features/statistics/StatisticsPage.jsx'
 import { roomIconOptions } from '../features/rooms/roomData.js'
 
@@ -135,6 +136,7 @@ export function SettingsPage({ onSignOut }) {
         ))}
       </div>
       <p className="page-footnote">계정 및 앱 설정 기능은 다음 단계에서 준비할게요.</p>
+      <AiConnectionTest />
       {signOutError && <p className="field-error settings-error" role="alert">{signOutError}</p>}
       <button className="settings-logout-button" disabled={signingOut} type="button" onClick={signOut}>
         {signingOut ? '로그아웃 중…' : '로그아웃'}

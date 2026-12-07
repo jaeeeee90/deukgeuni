@@ -910,6 +910,68 @@
   opacity: 0.65;
 }
 
+.ai-connection-card {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 15px;
+  background: var(--bg-surface);
+}
+
+.ai-connection-card h2 {
+  margin: 3px 0 0;
+  color: var(--text-primary);
+  font-family: 'Gowun Dodum', sans-serif;
+  font-size: 17px;
+}
+
+.ai-connection-card > div:first-child p:last-child {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.ai-connection-card .secondary-action {
+  min-height: 38px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  cursor: pointer;
+}
+
+.ai-connection-card .secondary-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.ai-connection-result {
+  display: grid;
+  gap: 4px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ai-connection-result strong {
+  color: #83d7af;
+  font-size: 11px;
+}
+
+.ai-connection-result span,
+.ai-connection-result p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.ai-connection-result p {
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
 .placeholder-screen {
   display: flex;
   min-height: calc(100svh - 126px);
