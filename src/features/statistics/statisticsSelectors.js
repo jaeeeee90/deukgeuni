@@ -61,6 +61,10 @@ function rowsFor(data, { userId, roomId, roomIds, startDate, endDate } = {}) {
     .map((set) => ({ entry: entryMap.get(set.entryId), set }))
 }
 
+export function getWorkoutParticipationDates(data, options = {}) {
+  return [...new Set(rowsFor(data, options).map(({ entry }) => entry.date))].sort()
+}
+
 function emptyMetrics() {
   return {
     'weight-reps': { setCount: 0, totalReps: 0, volume: 0, maxWeight: null, maxReps: 0, totalVolume: 0 },
@@ -220,7 +224,7 @@ function getProgressWithPR(rows) {
 
 export function getPersonalStatistics(data, options = {}) {
   const rows = rowsFor(data, options)
-  const dates = [...new Set(rows.map(({ entry }) => entry.date))].sort()
+  const dates = getWorkoutParticipationDates(data, options)
   const scopedRooms = data.rooms.filter((room) => !options.roomId || room.id === options.roomId)
   const roomIds = scopedRooms.map((room) => room.id)
   const roomStats = roomIds.map((roomId) => {

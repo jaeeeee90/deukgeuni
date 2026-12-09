@@ -11,7 +11,6 @@ import { DELETE_EXERCISE_CONFIRMATION } from '../deletion/deletionPolicy.js'
 import { exerciseCategories, exercises } from './exerciseCatalog.js'
 import { getExercisesForPicker } from './exerciseSelection.js'
 import {
-  getAttendance,
   getExercisesForDate,
   getLocalDateKey,
   getSetsForExercise,
@@ -204,23 +203,6 @@ function DeleteExerciseDialog({ exerciseName, onCancel, onConfirm, disabled }) {
   return <div className="workout-modal-backdrop"><section className="delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-exercise-title"><div className="delete-dialog__icon" aria-hidden="true">!</div><h3 id="delete-exercise-title">운동 종목을 삭제할까요?</h3><p><b>{exerciseName}</b> {DELETE_EXERCISE_CONFIRMATION}</p><div className="delete-dialog__actions"><button className="secondary-action" disabled={disabled || deleting} type="button" onClick={onCancel}>취소</button><button className="danger-action" disabled={disabled || deleting} type="button" onClick={confirm}>{deleting ? '삭제 중…' : '기록 삭제'}</button></div></section></div>
 }
 
-function AttendanceControl({ roomId, date, currentUserId, state, actions, disabled }) {
-  const status = getAttendance(state, roomId, date, currentUserId)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const update = async (nextStatus) => {
-    setSaving(true)
-    setError('')
-    try {
-      const result = await actions.setAttendance(roomId, date, currentUserId, nextStatus)
-      if (result?.error) setError('참여 상태를 저장하지 못했어요.')
-    } finally {
-      setSaving(false)
-    }
-  }
-  return <section className="attendance-card" aria-label="오늘의 참여 상태"><div><p className="attendance-card__title">오늘 운동에 참여하나요?</p><p className="attendance-card__hint">미참여여도 모두의 기록을 볼 수 있어요.</p></div><div className="attendance-options"><button className={`attendance-option${status === 'attending' ? ' is-selected' : ''}`} disabled={disabled || saving} type="button" aria-pressed={status === 'attending'} onClick={() => update('attending')}>참여</button><button className={`attendance-option attendance-option--no${status === 'not_attending' ? ' is-selected' : ''}`} disabled={disabled || saving} type="button" aria-pressed={status === 'not_attending'} onClick={() => update('not_attending')}>미참여</button></div>{error && <p className="field-error" role="alert">{error}</p>}</section>
-}
-
 function ExerciseEntryCard({ entry, exercise, room, members, aiJoined, aiSets, currentUserId, state, actions, onDelete, disabled }) {
   if (!exercise) return null
   const recordMembers = getWorkoutDisplayMembers(members, aiJoined || aiSets.length > 0)
@@ -280,7 +262,6 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
     <div className="workout-date-picker"><button className="date-arrow" type="button" aria-label="이전 날짜" onClick={() => changeDate(-1)}>‹</button><div className="workout-date-label"><span className="workout-date-icon" aria-hidden="true">▦</span><span>{formatDate(date)}</span>{date === today && <span className="today-badge">오늘</span>}</div><button className="date-arrow" type="button" aria-label="다음 날짜" onClick={() => changeDate(1)}>›</button></div>
     <p className="swipe-hint">화면을 좌우로 밀어 날짜를 바꿀 수 있어요.</p>
 
-    <AttendanceControl actions={actions} currentUserId={currentUserId} date={date} disabled={disabled} roomId={room.id} state={state} />
     <div className="workout-list-heading"><div><p className="section-kicker">TODAY’S EXERCISES</p><h2>오늘의 운동 <span>{currentEntries.length}</span></h2></div><button className="add-exercise-button" disabled={disabled} type="button" onClick={() => { setPickerNotice(''); setPickerOpen(true) }}><span aria-hidden="true">＋</span> 운동 종목 추가</button></div>
     {notice && <p className="workout-notice" role="status">{notice}</p>}
     {currentEntries.length === 0 ? <div className="empty-workout-state"><span className="empty-workout-icon" aria-hidden="true">🌱</span><p>이 날짜에는 아직 운동 종목이 없어요.</p><span>운동 종목을 추가해 기록을 시작해 보세요.</span></div> : <div className="exercise-entry-list">{currentEntries.map((entry) => <ExerciseEntryCard actions={actions} aiJoined={ai.joined} aiSets={aiSetsByEntry.get(entry.id) ?? []} currentUserId={currentUserId} disabled={disabled} entry={entry} exercise={exercisesById.get(entry.exerciseId)} key={entry.id} members={room.members} onDelete={setDeleteEntryId} room={room} state={state} />)}</div>}

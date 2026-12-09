@@ -7,6 +7,7 @@ import {
   getExercisePR,
   getGroupStatistics,
   getPersonalStatistics,
+  getWorkoutParticipationDates,
   normalizeStatisticsRecords,
 } from './statisticsSelectors.js'
 
@@ -43,6 +44,17 @@ test('기간 필터는 기준일 포함 7일과 달력 월 계산을 제공한�
   assert.deepEqual(getPeriodRange('7d', '2024-03-01'), { startDate: '2024-02-24', endDate: '2024-03-01' })
   assert.deepEqual(getPeriodRange('1m', '2024-03-31'), { startDate: '2024-02-29', endDate: '2024-03-31' })
   assert.deepEqual(getPeriodRange('1y', '2024-02-29'), { startDate: '2023-02-28', endDate: '2024-02-29' })
+})
+
+test('운동 참여일은 참여 상태가 아니라 실제 세트가 있는 날짜만 반환한다', () => {
+  const data = normalizeStatisticsRecords({
+    entries: [
+      { id: 'empty-entry', room_id: 'room-a', workout_date: '2024-03-02', exercise_id: 'squat', exercise_name: '스쿼트', recording_method: 'reps' },
+      { id: 'recorded-entry', room_id: 'room-a', workout_date: '2024-03-03', exercise_id: 'squat', exercise_name: '스쿼트', recording_method: 'reps' },
+    ],
+    sets: [{ id: 'recorded-set', entry_id: 'recorded-entry', user_id: 'user-a', set_order: 1, recording_method: 'reps', reps: 10 }],
+  })
+  assert.deepEqual(getWorkoutParticipationDates(data, { userId: 'user-a' }), ['2024-03-03'])
 })
 
 test('동일 세트 ID는 한 번만 집계하고 서로 다른 세트는 유지한다', () => {
