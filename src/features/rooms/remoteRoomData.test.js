@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { normalizeRemoteRoom, normalizeRemoteRooms } from './remoteRoomData.js'
+import { applyVirtualFriendStatus, normalizeRemoteRoom, normalizeRemoteRooms } from './remoteRoomData.js'
 
 test('remote room is converted to the existing room view model', () => {
   const room = normalizeRemoteRoom({
@@ -42,4 +42,12 @@ test('remote room list ignores invalid rows without changing local data', () => 
 
   assert.equal(rooms.length, 1)
   assert.equal(rooms[0].source, 'remote')
+})
+
+test('가상 친구 참여 상태를 홈 화면용 방 데이터에만 추가한다', () => {
+  const rooms = [{ id: 'room-1', members: [{ id: 'member-1', name: '전필재' }] }, { id: 'room-2', members: [] }]
+  const result = applyVirtualFriendStatus(rooms, [{ room_id: 'room-1', enabled_since: '2026-12-09T10:00:00Z' }])
+  assert.equal(result[0].virtualFriendJoined, true)
+  assert.equal(result[1].virtualFriendJoined, false)
+  assert.deepEqual(result[0].members, rooms[0].members)
 })

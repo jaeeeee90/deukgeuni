@@ -1,7 +1,8 @@
-export const AI_FRIEND_MEMBER = Object.freeze({ id: 'ai-deukgeuni', name: '김제미', readOnly: true })
+export const AI_FRIEND_MEMBER = Object.freeze({ id: 'ai-deukgeuni', name: '김가상', readOnly: true })
 
 export function getWorkoutDisplayMembers(members, virtualFriendJoined) {
-  return (virtualFriendJoined ? [...members, AI_FRIEND_MEMBER] : [...members]).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+  const humans = members.filter((member) => member.id !== AI_FRIEND_MEMBER.id).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+  return virtualFriendJoined ? [...humans, AI_FRIEND_MEMBER] : humans
 }
 
 function compareSetCreation(first, second) {

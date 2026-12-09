@@ -39,3 +39,10 @@ export function normalizeRemoteRooms(values) {
   if (!Array.isArray(values)) return []
   return values.map(normalizeRemoteRoom).filter(Boolean)
 }
+
+export function applyVirtualFriendStatus(rooms, rows) {
+  const joinedRoomIds = new Set((rows ?? [])
+    .filter((row) => row?.enabled_since)
+    .map((row) => row.room_id))
+  return rooms.map((room) => ({ ...room, virtualFriendJoined: joinedRoomIds.has(room.id) }))
+}

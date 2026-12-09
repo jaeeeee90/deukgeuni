@@ -3,17 +3,17 @@ import test from 'node:test'
 import * as display from './aiFriendDisplay.js'
 
 test('표시 이름과 읽기 전용 속성만 추가하고 가상 친구 식별자를 유지한다', () => {
-  assert.deepEqual(display.AI_FRIEND_MEMBER, { id: 'ai-deukgeuni', name: '김제미', readOnly: true })
+  assert.deepEqual(display.AI_FRIEND_MEMBER, { id: 'ai-deukgeuni', name: '김가상', readOnly: true })
 })
 
-test('김제미가 참여하면 기존 회원 목록 순서와 스타일을 공유하도록 정렬한다', () => {
+test('김가상이 참여하면 실제 회원 뒤에 표시한다', () => {
   const humans = [{ id: 'a', name: '한민수' }, { id: 'b', name: '강민수' }]
-  assert.deepEqual(display.getWorkoutDisplayMembers(humans, true).map(({ name }) => name), ['강민수', '김제미', '한민수'])
+  assert.deepEqual(display.getWorkoutDisplayMembers(humans, true).map(({ name }) => name), ['강민수', '한민수', '김가상'])
   assert.deepEqual(display.getWorkoutDisplayMembers(humans, false).map(({ name }) => name), ['강민수', '한민수'])
   assert.equal(humans.length, 2)
 })
 
-test('실제 세트의 최초 기록자를 기준으로 김제미 기록을 파생한다', () => {
+test('실제 세트의 최초 기록자를 기준으로 김가상 기록을 파생한다', () => {
   const state = {
     exercises: [{ id: 'entry-1', roomId: 'room-1', date: '2026-12-09', exerciseId: 'bench' }],
     sets: [

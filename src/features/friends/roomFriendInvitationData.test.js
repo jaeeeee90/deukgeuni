@@ -61,7 +61,7 @@ test('maps room friend invitation errors without exposing database details', () 
   assert.equal(mapRoomFriendInvitationError({ message: 'room_friend_invitation_not_pending' }), '이미 처리된 운동방 초대예요.')
   assert.equal(mapRoomFriendInvitationError({ message: 'unexpected token value' }), '운동방 초대를 처리하지 못했어요. 다시 시도해 주세요.')
 })
-test('친구 초대와 김제미 즉시 참여를 분리하고 대기 중인 선택은 제외한다', () => {
+test('친구 초대와 김가상 즉시 참여를 분리하고 대기 중인 선택은 제외한다', () => {
   const options = [{ userId: 'ai-deukgeuni', isAi: true }, { userId: 'friend' }, { userId: 'pending', isPending: true }, { userId: 'member', isMember: true }]
   assert.deepEqual(getRoomInviteSelection(options, new Set(options.map(({ userId }) => userId))), { inviteAi: true, friendIds: ['friend'] })
   assert.deepEqual(getRoomInviteSelection([{ ...options[0], isMember: true }], new Set(['ai-deukgeuni'])), { inviteAi: false, friendIds: [] })

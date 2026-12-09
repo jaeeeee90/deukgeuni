@@ -30,3 +30,20 @@ test('긴 이름도 동일한 규칙으로 요약한다', () => {
 test('참여자가 없으면 0명으로 표시한다', () => {
   assert.equal(formatMemberSummary([]), '(0명)')
 })
+
+test('가상 친구는 실제 회원 이름 뒤에 표시한다', () => {
+  assert.equal(formatMemberSummary([
+    { id: 'ai-deukgeuni', name: '김가상' },
+    { id: 'member-1', name: '전필재' },
+    { id: 'member-2', name: '필순이' },
+  ]), '전필재, 필순이, 김가상 (3명)')
+})
+
+test('실제 회원이 많아도 가상 친구 이름을 표시 목록 마지막에 남긴다', () => {
+  assert.equal(formatMemberSummary([
+    { id: 'member-1', name: '전필재' },
+    { id: 'member-2', name: '필순이' },
+    { id: 'member-3', name: '강민수' },
+    { id: 'ai-deukgeuni', name: '김가상' },
+  ]), '강민수, 전필재, 김가상 등 (4명)')
+})

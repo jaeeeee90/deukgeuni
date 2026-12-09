@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
 import { mapDeletionError } from '../deletion/deletionPolicy.js'
 import { getFirstRpcRow } from '../invitations/invitationData.js'
-import { normalizeRemoteRooms } from './remoteRoomData.js'
+import { applyVirtualFriendStatus, normalizeRemoteRooms } from './remoteRoomData.js'
 
 const roomSelect = 'id,name,description,symbol,color,creator_id,created_at,updated_at,deleted_at,room_members(user_id,display_name,role,status)'
 
@@ -61,8 +61,16 @@ export function useRemoteRoomStore(user) {
         }
 
         const rooms = normalizeRemoteRooms(data)
-        setState((current) => ({ ...current, rooms, loading: false, error: null }))
-        return { rooms, error: null }
+        let displayRooms = rooms
+        if (rooms.length > 0) {
+          const { data: aiFriends, error: aiError } = await supabase
+            .from('room_ai_friends')
+            .select('room_id,enabled_since')
+            .in('room_id', rooms.map((room) => room.id))
+          if (!aiError) displayRooms = applyVirtualFriendStatus(rooms, aiFriends)
+        }
+        setState((current) => ({ ...current, rooms: displayRooms, loading: false, error: null }))
+        return { rooms: displayRooms, error: null }
       } catch (error) {
         if (loadRequest.current.id !== requestId || loadRequest.current.userId !== userId) {
           return { rooms: [], error: null, stale: true }
@@ -99,6 +107,7 @@ export function useRemoteRoomStore(user) {
     if (!supabase || !userId) return undefined
     const channel = supabase.channel(`rooms-list-${userId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => { void loadRooms({ force: true }) })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_ai_friends' }, () => { void loadRooms({ force: true }) })
       .subscribe()
     return () => { void supabase.removeChannel(channel) }
   }, [loadRooms, userId])
