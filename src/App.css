@@ -77,7 +77,27 @@
 }
 
 .welcome-header__brand {
+  display: flex;
   min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.welcome-header__identity {
+  min-width: 0;
+}
+
+.welcome-dumbbell {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  overflow: visible;
+  fill: none;
+  stroke: #a9cbff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
 }
 
 .welcome-wordmark {
@@ -1071,6 +1091,19 @@
     width: 65px;
     min-width: 65px;
     height: 72px;
+  }
+
+  .welcome-header__brand {
+    gap: 8px;
+  }
+
+  .welcome-dumbbell {
+    width: 34px;
+    height: 34px;
+  }
+
+  .welcome-wordmark {
+    font-size: 25px;
   }
 }
 

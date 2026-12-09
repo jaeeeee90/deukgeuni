@@ -12,8 +12,14 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
     <>
       <header className="welcome-header">
         <div className="welcome-header__brand">
-          <h1 className="welcome-wordmark">득근이<span aria-hidden="true">.</span></h1>
-          <p className="welcome-message">친구들과 함께하는 운동기록</p>
+          <svg aria-hidden="true" className="welcome-dumbbell" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 14v12M10 10v20M14 20h12M30 10v20M34 14v12" />
+            <path d="M6 14c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2M34 14c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2" />
+          </svg>
+          <div className="welcome-header__identity">
+            <h1 className="welcome-wordmark">득근이<span aria-hidden="true">.</span></h1>
+            <p className="welcome-message">친구들과 함께하는 운동기록</p>
+          </div>
         </div>
         <p className="welcome-user" title={displayName}>{displayName}님</p>
       </header>
