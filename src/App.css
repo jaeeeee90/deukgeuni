@@ -15,10 +15,15 @@
 }
 
 .welcome-header {
-  padding: 15px 18px 14px;
+  display: flex;
+  min-height: 80px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
   border-bottom: 1px solid #1d2b48;
-  background: #101a31;
-  text-align: center;
+  background: transparent;
+  text-align: left;
 }
 
 .eyebrow,
@@ -54,30 +59,39 @@
   font-size: 16px;
 }
 
+.welcome-header__brand {
+  min-width: 0;
+}
+
 .welcome-wordmark {
   margin: 0;
-  color: var(--text-primary);
+  color: #f1f5ff;
   font-family: 'DM Sans', 'Apple SD Gothic Neo', sans-serif;
-  font-size: 27px;
-  font-weight: 700;
-  letter-spacing: -1.4px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
   line-height: 1;
 }
 
+.welcome-wordmark span {
+  color: #527bff;
+}
+
 .welcome-message {
-  margin: 6px 0 0;
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: -0.2px;
+  margin: 4px 0 0;
+  color: #929eb4;
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .welcome-user {
-  max-width: 100%;
-  margin: 5px auto 0;
+  max-width: 42%;
+  flex-shrink: 0;
+  margin: 0;
   overflow: hidden;
-  color: var(--text-muted);
-  font-size: 10px;
+  color: #b4bed0;
+  font-size: 13px;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

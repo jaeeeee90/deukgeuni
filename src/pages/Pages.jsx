@@ -10,17 +10,17 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
   return (
     <>
       <header className="welcome-header">
-        <h1 className="welcome-wordmark">득근이</h1>
-        <p className="welcome-message">친구들과 함께하는 운동기록</p>
+        <div className="welcome-header__brand">
+          <h1 className="welcome-wordmark">득근이<span aria-hidden="true">.</span></h1>
+          <p className="welcome-message">친구들과 함께하는 운동기록</p>
+        </div>
         <p className="welcome-user" title={displayName}>{displayName}님</p>
       </header>
       <section className="room-section" aria-labelledby="rooms-heading">
         <div className="section-heading">
           <div>
-            <p className="section-kicker">LET’S MOVE</p>
             <h2 id="rooms-heading">내 운동방 <span>{rooms.length}</span></h2>
           </div>
-          <span className="section-note">오늘도 파이팅!</span>
         </div>
         {roomLoading && <p className="room-sync-note" role="status">온라인 운동방을 불러오고 있어요.</p>}
         {roomError && <div className="room-sync-error" role="alert"><span>{roomError}</span><button type="button" onClick={onRetryRooms}>다시 시도</button></div>}
