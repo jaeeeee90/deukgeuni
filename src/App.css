@@ -89,15 +89,10 @@
 }
 
 .welcome-dumbbell {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   overflow: visible;
-  fill: none;
-  stroke: #a9cbff;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
 }
 
 .welcome-wordmark {
@@ -1098,8 +1093,8 @@
   }
 
   .welcome-dumbbell {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
 
   .welcome-wordmark {

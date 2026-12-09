@@ -12,9 +12,12 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
     <>
       <header className="welcome-header">
         <div className="welcome-header__brand">
-          <svg aria-hidden="true" className="welcome-dumbbell" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6 14v12M10 10v20M14 20h12M30 10v20M34 14v12" />
-            <path d="M6 14c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2M34 14c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2" />
+          <svg aria-hidden="true" className="welcome-dumbbell" fill="none" stroke="#A9CBFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.8" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
+            <rect height="16" rx="3" width="7" x="3" y="14" />
+            <rect height="30" rx="4" width="9" x="10" y="7" />
+            <path d="M19 22 H29" />
+            <rect height="30" rx="4" width="9" x="29" y="7" />
+            <rect height="16" rx="3" width="7" x="38" y="14" />
           </svg>
           <div className="welcome-header__identity">
             <h1 className="welcome-wordmark">득근이<span aria-hidden="true">.</span></h1>
