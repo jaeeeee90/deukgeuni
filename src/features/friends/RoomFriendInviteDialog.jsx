@@ -91,7 +91,7 @@ function RoomFriendInviteDialog({ room, user, onClose, ai }) {
             <RowContent className="room-friend-invite-content">
               {!joinedAi && <input checked={selectedIds.has(option.userId) && !option.isMember && !option.isPending} disabled={disabled} type="checkbox" onChange={() => toggle(option.userId)} />}
               <FriendAvatar avatarUrl={option.avatarUrl} name={option.name} />
-              <span className="room-friend-invite-identity"><span className="friend-name">{option.name}</span>{option.isAi && <small className="room-friend-invite-subtitle">AI 친구</small>}</span>
+              <span className="room-friend-invite-identity"><span className="friend-name">{option.name}</span>{option.isAi && <small className="room-friend-invite-subtitle">가상 친구</small>}</span>
             </RowContent>
             {joinedAi ? <button className="secondary-action room-friend-invite-remove" disabled={busy} type="button" aria-label={`${option.name} 내보내기`} onClick={removeAi}>내보내기</button> : <span className={`room-friend-invite-status${option.isMember || option.isPending || option.loading ? ' is-muted' : ''}`}>{option.loading ? '확인 중' : getOptionStatus(option)}</span>}
           </li>

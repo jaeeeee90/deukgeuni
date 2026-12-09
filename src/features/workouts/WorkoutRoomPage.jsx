@@ -5,8 +5,8 @@ import RoomIcon from '../../components/RoomIcon.jsx'
 import RoomFriendInviteDialog from '../friends/RoomFriendInviteDialog.jsx'
 import RoomManageDialog from '../rooms/RoomManageDialog.jsx'
 import RoomChatPage from '../chat/RoomChatPage.jsx'
-import { getSavedSetEventId, getWorkoutDisplayMembers, groupAiSetsByEntry } from '../ai/aiFriendDisplay.js'
-import { runAiFriendEvent, useRoomAiFriend } from '../ai/useRoomAiFriend.js'
+import { getDerivedAiSetsByEntry, getWorkoutDisplayMembers } from '../ai/aiFriendDisplay.js'
+import { useRoomAiFriend } from '../ai/useRoomAiFriend.js'
 import { DELETE_EXERCISE_CONFIRMATION } from '../deletion/deletionPolicy.js'
 import { exerciseCategories, exercises } from './exerciseCatalog.js'
 import { getExercisesForPicker } from './exerciseSelection.js'
@@ -221,17 +221,9 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
   const [managingRoom, setManagingRoom] = useState(false)
   const [friendInviteOpen, setFriendInviteOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(initialChatOpen)
-  const ai = useRoomAiFriend(room.source === 'remote' ? room.id : null, authUser?.id, date)
-  const aiSetsByEntry = groupAiSetsByEntry(ai.sets, date)
-  const actions = { ...originalActions, addSet: async (...params) => {
-    const result = await originalActions.addSet(...params)
-    // The server checks whether the AI is currently enabled; the local status can lag.
-    const id = getSavedSetEventId(room, authUser?.id, ai, result)
-    if (id) {
-      void runAiFriendEvent(room.id, 'set', id).then((reply) => { if (reply.error) setNotice(reply.error) })
-    }
-    return result
-  } }
+  const ai = useRoomAiFriend(room.source === 'remote' ? room.id : null, authUser?.id)
+  const aiSetsByEntry = ai.joined ? getDerivedAiSetsByEntry(state, room.id, date) : new Map()
+  const actions = originalActions
   const touchStart = useRef(null)
   const disabled = Boolean(storageError || workoutBusy)
   const currentEntries = getExercisesForDate(state, room.id, date)
@@ -255,7 +247,7 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
     && authUser?.id
     && room.members.some((member) => member.id === authUser.id && member.status === 'active')
 
-  if (chatOpen) return <RoomChatPage aiJoined={ai.joined} authUser={authUser} onBack={() => { setChatOpen(false); onChatChange?.(false) }} room={room} />
+  if (chatOpen) return <RoomChatPage authUser={authUser} onBack={() => { setChatOpen(false); onChatChange?.(false) }} room={room} />
 
   return <section className="workout-room-page" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
     <header className="workout-room-header"><div className="workout-room-topbar"><button className="back-button workout-room-back" type="button" onClick={onBack}><span aria-hidden="true">←</span> 운동방 목록</button><span className="workout-room-user-name" title={displayName}>{displayName}</span><button className="room-chat-open-button" type="button" onClick={() => { setChatOpen(true); onChatChange?.(true) }} aria-label="운동방 채팅 열기">💬</button></div><div className="workout-room-heading"><div><p className="section-kicker">WORKOUT ROOM</p><h1>{room.name}</h1><p className="workout-room-members">👥 {formatMemberSummary(displayMembers)}</p>{room.description && <p className="workout-room-description">{room.description}</p>}</div><RoomIcon className={`workout-room-mark room-card__art--${room.color}`} color={room.color} symbol={room.symbol} /></div>{canManageRoom && <button className="room-manage-button" type="button" onClick={() => setManagingRoom(true)}><span aria-hidden="true">⚙</span> 방 관리</button>}{canInviteFriends && !canManageRoom && <button className="room-manage-button" type="button" onClick={() => setFriendInviteOpen(true)}><span aria-hidden="true">＋</span> 친구 초대</button>}<label className="dev-user-picker"><span>기록 확인 사용자</span><select aria-label="개발용 현재 사용자" value={currentUserId} onChange={(event) => onUserChange(event.target.value)}>{sortedMembers.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><p className="demo-storage-note">{room.source === 'remote' ? '이 방의 운동 기록은 Supabase에 저장되며 다른 기기와 공유됩니다.' : '테스트용 임시 기록은 이 브라우저에 저장됩니다.'}</p>{storageError && <p className="storage-protection-notice" role="alert">{room.source === 'remote' ? storageError : '기존 운동 기록을 해석하지 못해 데이터를 보호하고 있습니다. 브라우저 저장 데이터는 변경하지 않았습니다.'}</p>}</header>

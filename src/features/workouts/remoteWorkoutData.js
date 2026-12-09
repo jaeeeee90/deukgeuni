@@ -31,6 +31,7 @@ function toSet(entry, set) {
     userId: set.user_id,
     order: set.set_order,
     recordedOrder: set.recorded_order ?? set.set_order,
+    ...(set.created_at ? { createdAt: set.created_at } : {}),
     recordingMethod: set.recording_method,
     ...(set.weight === null || set.weight === undefined ? {} : { weight: Number(set.weight) }),
     ...(set.reps === null || set.reps === undefined ? {} : { reps: Number(set.reps) }),

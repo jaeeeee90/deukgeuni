@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
-import { runAiFriendEvent } from '../ai/useRoomAiFriend.js'
-import { AI_FRIEND_MEMBER } from '../ai/aiFriendDisplay.js'
 import { CHAT_PAGE_SIZE, normalizeMessage, normalizeMessageInput, normalizeMessages, dedupeMessages } from './chatData.js'
 
 function mapChatError(error) {
@@ -16,14 +14,14 @@ function sortMessages(messages) {
   return [...messages].sort((first, second) => String(first.createdAt).localeCompare(String(second.createdAt)))
 }
 
-export function useRoomChat(roomId, userId, aiJoined = false) {
+export function useRoomChat(roomId, userId) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(Boolean(roomId && userId))
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [sending, setSending] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
-  const [aiNotice, setAiNotice] = useState('')
+
   const [realtimeError, setRealtimeError] = useState('')
   const channelRef = useRef(null)
   const messagesRef = useRef([])
@@ -110,7 +108,7 @@ export function useRoomChat(roomId, userId, aiJoined = false) {
     if (sending) return { error: '메시지를 보내는 중이에요.' }
     setSending(true)
     setError('')
-    setAiNotice('')
+
     try {
       const { data, error: insertError } = await supabase.from('room_messages').insert({ room_id: roomId, sender_type: 'user', sender_user_id: userId, content }).select('id,room_id,sender_type,sender_user_id,sender_agent_id,content,created_at').single()
       if (insertError) throw insertError
@@ -120,11 +118,6 @@ export function useRoomChat(roomId, userId, aiJoined = false) {
         messagesRef.current = next
         return next
       })
-      if (aiJoined && message?.id) {
-        void runAiFriendEvent(roomId, 'chat', message.id).then((result) => {
-          if (result.error) setAiNotice(`메시지는 전송됐지만 ${AI_FRIEND_MEMBER.name}가 이번에 답하지 못했어요.`)
-        })
-      }
       return { error: null }
     } catch (sendError) {
       const message = mapChatError(sendError)
@@ -133,11 +126,11 @@ export function useRoomChat(roomId, userId, aiJoined = false) {
     } finally {
       setSending(false)
     }
-  }, [aiJoined, roomId, sending, userId])
+  }, [roomId, sending, userId])
 
   return {
     actions: { loadMessages, loadOlder: () => loadMessages({ older: true }), sendMessage },
-    aiNotice,
+
     error,
     hasMore,
     loading,

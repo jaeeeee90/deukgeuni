@@ -7,7 +7,7 @@ import {
 } from './workoutData.js'
 import { normalizeRemoteWorkoutData } from './remoteWorkoutData.js'
 
-const entrySelect = 'id,room_id,workout_date,exercise_id,exercise_name,exercise_categories,recording_method,created_by,workout_sets(id,user_id,set_order,recorded_order,recording_method,weight,reps,duration_seconds,duration_minutes,distance_km)'
+const entrySelect = 'id,room_id,workout_date,exercise_id,exercise_name,exercise_categories,recording_method,created_by,workout_sets(id,user_id,set_order,recorded_order,recording_method,weight,reps,duration_seconds,duration_minutes,distance_km,created_at)'
 
 function mapWorkoutError(error) {
   const message = String(error?.message ?? '').toLowerCase()

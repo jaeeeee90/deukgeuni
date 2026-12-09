@@ -22,3 +22,7 @@ test('Realtime 중복 메시지를 ID 기준으로 한 번만 유지한다', () 
   ])
   assert.deepEqual(result.map((message) => message.id), ['m1', 'm2'])
 })
+
+test('기존 AI 발신 메시지는 채팅 데이터에서 제외한다', () => {
+  assert.equal(normalizeMessages([{ id: 'ai-1', room_id: 'r1', sender_type: 'ai', content: '예전 답변', created_at: '2026-12-07T10:00:00Z' }]).length, 0)
+})

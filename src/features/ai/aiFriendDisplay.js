@@ -1,34 +1,37 @@
 export const AI_FRIEND_MEMBER = Object.freeze({ id: 'ai-deukgeuni', name: '김제미', readOnly: true })
 
-export function getWorkoutDisplayMembers(members, aiJoined) {
-  return (aiJoined ? [...members, AI_FRIEND_MEMBER] : [...members]).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+export function getWorkoutDisplayMembers(members, virtualFriendJoined) {
+  return (virtualFriendJoined ? [...members, AI_FRIEND_MEMBER] : [...members]).sort((a, b) => a.name.localeCompare(b.name, 'ko'))
 }
 
-export function getSavedSetEventId(room, userId, ai, result) {
-  if (!ai.enabled || room.source !== 'remote' || result?.error
-    || !room.members.some((member) => member.id === userId && member.status === 'active')) return null
-  const id = (Array.isArray(result?.data) ? result.data[0] : result?.data)?.id
-  return typeof id === 'string' && id ? id : null
-}
-
-// The query returns rows in creation order. Number only the sets for each exercise/date.
-export function groupAiSetsByEntry(rows, date) {
-  const grouped = new Map()
-  for (const row of rows) {
-    const values = row.virtual_set
-    if (row.workout_date !== date || !row.entry_id || !row.source_id || !values) continue
-    const sets = grouped.get(row.entry_id) ?? []
-    sets.push({
-      id: row.source_id,
-      order: sets.length + 1,
-      recordingMethod: row.recording_method,
-      weight: values.weight,
-      reps: values.reps,
-      durationSeconds: values.duration_seconds,
-      durationMinutes: values.duration_minutes,
-      distanceKm: values.distance_km,
-    })
-    grouped.set(row.entry_id, sets)
+function compareSetCreation(first, second) {
+  const firstTime = first.createdAt ?? ''
+  const secondTime = second.createdAt ?? ''
+  if (firstTime !== secondTime) {
+    if (!firstTime) return 1
+    if (!secondTime) return -1
+    const byTime = String(firstTime).localeCompare(String(secondTime))
+    if (byTime !== 0) return byTime
   }
+  const byOrder = Number(first.recordedOrder ?? Number.MAX_SAFE_INTEGER) - Number(second.recordedOrder ?? Number.MAX_SAFE_INTEGER)
+  return byOrder || String(first.id).localeCompare(String(second.id))
+}
+
+export function getDerivedAiSetsByEntry(state, roomId, date) {
+  const grouped = new Map()
+  const entries = state.exercises.filter((entry) => entry.roomId === roomId && entry.date === date)
+  entries.forEach((entry) => {
+    const sourceSets = state.sets
+      .filter((set) => set.entryId === entry.id)
+      .sort(compareSetCreation)
+    const firstSet = sourceSets[0]
+    if (!firstSet) return
+    const baseUserId = firstSet.userId
+    const copiedSets = sourceSets
+      .filter((set) => set.userId === baseUserId)
+      .sort((first, second) => (first.order - second.order) || compareSetCreation(first, second))
+      .map((set, index) => ({ ...set, id: `virtual-${set.id}`, userId: AI_FRIEND_MEMBER.id, order: index + 1 }))
+    grouped.set(entry.id, copiedSets)
+  })
   return grouped
 }

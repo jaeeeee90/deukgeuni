@@ -8,6 +8,7 @@ export function normalizeMessageInput(value) {
 
 export function normalizeMessage(value) {
   if (!value || typeof value.id !== 'string' || typeof value.content !== 'string') return null
+  if (value.senderType === 'ai' || value.sender_type === 'ai') return null
   return {
     id: value.id,
     roomId: value.roomId ?? value.room_id,
