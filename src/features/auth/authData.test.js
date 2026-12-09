@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getDisplayName, getPasswordConfirmationMessage } from './authData.js'
+import { getDisplayName, getPasswordConfirmationMessage, isAnonymousUser, normalizeGuestNickname } from './authData.js'
 
 test('uses the profile display name before auth metadata', () => {
   assert.equal(getDisplayName(
@@ -34,4 +34,16 @@ test('updates the feedback when the original password changes', () => {
     getPasswordConfirmationMessage('changed12', 'secret12'),
     '비밀번호가 일치하지 않습니다. 다시 입력해 주세요.',
   )
+})
+
+test('체험 닉네임은 공백을 정리하고 30자까지 허용한다', () => {
+  assert.equal(normalizeGuestNickname('  러닝 친구  '), '러닝 친구')
+  assert.equal(normalizeGuestNickname(''), null)
+  assert.equal(normalizeGuestNickname('a'.repeat(31)), null)
+})
+
+test('익명 사용자 JWT를 일반 회원과 구분한다', () => {
+  assert.equal(isAnonymousUser({ is_anonymous: true }), true)
+  assert.equal(isAnonymousUser({ is_anonymous: false }), false)
+  assert.equal(isAnonymousUser(null), false)
 })

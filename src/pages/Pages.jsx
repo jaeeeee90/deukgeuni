@@ -4,6 +4,7 @@ import RoomIcon from '../components/RoomIcon.jsx'
 import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
 
 import StatisticsFeaturePage from '../features/statistics/StatisticsPage.jsx'
+import { isAnonymousUser } from '../features/auth/authData.js'
 import { roomIconOptions } from '../features/rooms/roomData.js'
 
 export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, roomError, roomLoading, rooms }) {
@@ -97,7 +98,7 @@ export function StatisticsPage(props) {
   return <StatisticsFeaturePage {...props} />
 }
 
-export function SettingsPage({ onSignOut }) {
+export function SettingsPage({ authUser, onSignOut }) {
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
 
@@ -133,6 +134,7 @@ export function SettingsPage({ onSignOut }) {
         ))}
       </div>
       <p className="page-footnote">계정 및 앱 설정 기능은 다음 단계에서 준비할게요.</p>
+      {isAnonymousUser(authUser) && <div className="guest-account-notice"><strong>체험 계정으로 사용 중이에요.</strong><p>로그아웃하거나 브라우저 데이터를 삭제하면 이 체험 계정에 다시 접근하기 어려울 수 있어요. 다른 기기에서는 계정을 복구할 수 없어요.</p></div>}
 
       {signOutError && <p className="field-error settings-error" role="alert">{signOutError}</p>}
       <button className="settings-logout-button" disabled={signingOut} type="button" onClick={signOut}>

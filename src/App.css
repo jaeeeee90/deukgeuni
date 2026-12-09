@@ -930,6 +930,25 @@
   opacity: 0.65;
 }
 
+.guest-account-notice {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(239, 161, 141, .45);
+  border-radius: 13px;
+  color: var(--text-secondary);
+  background: rgba(255, 240, 237, .7);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.guest-account-notice strong {
+  color: var(--text-primary);
+}
+
+.guest-account-notice p {
+  margin: 5px 0 0;
+}
+
 
 .placeholder-screen {
   display: flex;

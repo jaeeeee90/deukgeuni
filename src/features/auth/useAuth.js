@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase, supabaseConfig } from '../../lib/supabaseClient.js'
+import { normalizeGuestNickname } from './authData.js'
 
 const initialState = {
   error: null,
@@ -17,6 +18,7 @@ function mapAuthError(error) {
   if (message.includes('password')) return '비밀번호 조건을 확인해 주세요.'
   if (message.includes('email')) return '이메일 주소를 확인해 주세요.'
   if (message.includes('rate limit')) return '요청이 잠시 많아요. 조금 후 다시 시도해 주세요.'
+  if (message.includes('anonymous')) return '체험 로그인이 아직 준비되지 않았어요. Supabase Anonymous Sign-ins를 켜 주세요.'
   return '인증 처리 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
 }
 
@@ -108,6 +110,23 @@ export function useAuth() {
     return { error: null, needsEmailConfirmation: false }
   }, [])
 
+  const anonymousSignIn = useCallback(async ({ displayName }) => {
+    if (!supabase) return { error: 'Supabase 환경변수가 설정되지 않았어요.' }
+    const nickname = normalizeGuestNickname(displayName)
+    if (!nickname) return { error: '닉네임은 1~30자로 입력해 주세요.' }
+    const { data, error } = await supabase.auth.signInAnonymously({
+      options: { data: { display_name: nickname } },
+    })
+    if (error) return { error: mapAuthError(error) }
+    const profileResult = await verifyProfile(data.user.id)
+    if (profileResult.error) {
+      setState((current) => ({ ...current, profileError: profileResult.error }))
+      return { error: profileResult.error }
+    }
+    setState((current) => ({ ...current, profile: profileResult.profile ?? null, profileError: null }))
+    return { error: null }
+  }, [])
+
   const signOut = useCallback(async () => {
     if (!supabase) return { error: null }
     const { error } = await supabase.auth.signOut()
@@ -115,5 +134,5 @@ export function useAuth() {
     return { error: null }
   }, [])
 
-  return { ...state, isConfigured: supabaseConfig.isConfigured, signIn, signUp, signOut }
+  return { ...state, isConfigured: supabaseConfig.isConfigured, anonymousSignIn, signIn, signUp, signOut }
 }
