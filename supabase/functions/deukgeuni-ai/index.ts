@@ -60,7 +60,7 @@ async function callGemini(apiKey, payload = {
   generationConfig: { temperature: 0.2, maxOutputTokens: 80 },
 }) {
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 12000)
+  const timeout = setTimeout(() => controller.abort(), 30000)
   try {
     const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
