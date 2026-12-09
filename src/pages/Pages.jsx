@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import RoomCard from '../components/RoomCard.jsx'
 import RoomIcon from '../components/RoomIcon.jsx'
+import DumbbellLogo from '../components/DumbbellLogo.jsx'
 import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
 
 import StatisticsFeaturePage from '../features/statistics/StatisticsPage.jsx'
@@ -12,13 +13,7 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
     <>
       <header className="welcome-header">
         <div className="welcome-header__brand">
-          <svg aria-hidden="true" className="welcome-dumbbell" fill="none" stroke="#A9CBFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.8" viewBox="0 0 48 44" xmlns="http://www.w3.org/2000/svg">
-            <rect height="16" rx="3" width="7" x="3" y="14" />
-            <rect height="30" rx="4" width="9" x="10" y="7" />
-            <path d="M19 22 H29" />
-            <rect height="30" rx="4" width="9" x="29" y="7" />
-            <rect height="16" rx="3" width="7" x="38" y="14" />
-          </svg>
+          <DumbbellLogo className="welcome-dumbbell" />
           <div className="welcome-header__identity">
             <h1 className="welcome-wordmark">득근이<span aria-hidden="true">.</span></h1>
             <p className="welcome-message">친구들과 함께하는 운동기록</p>

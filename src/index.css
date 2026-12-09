@@ -31,6 +31,12 @@
   --line: var(--border-subtle);
 }
 
+html,
+body,
+#root {
+  background: var(--bg-app);
+}
+
 * {
   box-sizing: border-box;
 }

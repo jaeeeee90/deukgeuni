@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BottomNav from './components/BottomNav.jsx'
+import DumbbellLogo from './components/DumbbellLogo.jsx'
 import AuthPage from './features/auth/AuthPage.jsx'
 import { getDisplayName } from './features/auth/authData.js'
 import { useAuth } from './features/auth/useAuth.js'
@@ -32,6 +33,31 @@ const pages = {
   create: CreateRoomPage,
   stats: StatisticsPage,
   settings: SettingsPage,
+}
+
+const SPLASH_MINIMUM_MS = 1200
+const SPLASH_MAXIMUM_MS = 3000
+const SPLASH_SESSION_KEY = 'deukgeuni:splash-shown'
+
+function getInitialSplashPhase() {
+  if (typeof window === 'undefined') return 'done'
+  try {
+    if (window.sessionStorage.getItem(SPLASH_SESSION_KEY) === '1') return 'done'
+    window.sessionStorage.setItem(SPLASH_SESSION_KEY, '1')
+  } catch {
+    // If sessionStorage is unavailable, showing the splash is safer than skipping it.
+  }
+  return 'visible'
+}
+
+function SplashScreen({ exiting }) {
+  return <section aria-label="득근이 시작 화면" className={`splash-screen${exiting ? ' is-exiting' : ''}`}>
+    <div className="splash-brand">
+      <DumbbellLogo className="splash-dumbbell" />
+      <strong className="splash-wordmark">득근이<span aria-hidden="true">.</span></strong>
+      <p>친구들과 함께하는 운동기록</p>
+    </div>
+  </section>
 }
 
 function AuthLoadingScreen() {
@@ -200,12 +226,34 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
 function App() {
   const auth = useAuth()
   const [pendingInviteToken, setPendingInviteToken] = useState(getInitialPendingInviteToken)
+  const [splashPhase, setSplashPhase] = useState(getInitialSplashPhase)
+  const splashStartedAt = useRef(null)
+
+  useEffect(() => {
+    if (splashPhase !== 'visible') return undefined
+    const startedAt = splashStartedAt.current ?? Date.now()
+    splashStartedAt.current = startedAt
+    const elapsed = Date.now() - startedAt
+    const canExit = !auth.loading || elapsed >= SPLASH_MAXIMUM_MS
+    const delay = canExit
+      ? Math.max(0, SPLASH_MINIMUM_MS - elapsed)
+      : Math.max(0, SPLASH_MAXIMUM_MS - elapsed)
+    const timer = setTimeout(() => setSplashPhase('exiting'), delay)
+    return () => clearTimeout(timer)
+  }, [auth.loading, splashPhase])
+
+  useEffect(() => {
+    if (splashPhase !== 'exiting') return undefined
+    const timer = setTimeout(() => setSplashPhase('done'), 280)
+    return () => clearTimeout(timer)
+  }, [splashPhase])
 
   const clearInvite = useCallback(() => {
     if (typeof window !== 'undefined') clearPendingInviteToken(window.sessionStorage)
     setPendingInviteToken(null)
   }, [])
 
+  if (splashPhase !== 'done') return <SplashScreen exiting={splashPhase === 'exiting'} />
   if (auth.loading) return <AuthLoadingScreen />
   if (!auth.user || auth.profileError || !auth.isConfigured) {
     return <AuthPage auth={auth} invitePending={pendingInviteToken !== null} />
