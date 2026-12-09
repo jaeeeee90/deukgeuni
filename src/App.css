@@ -14,6 +14,23 @@
   padding: 0 24px 32px;
 }
 
+.app-shell--chat {
+  display: flex;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main-content--chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  overflow: hidden;
+}
+
 .welcome-header {
   display: flex;
   min-height: 80px;
@@ -1058,6 +1075,10 @@
   .main-content {
     padding-right: 34px;
     padding-left: 34px;
+  }
+
+  .app-shell--chat {
+    height: calc(100dvh - 30px);
   }
 
   .welcome-header {

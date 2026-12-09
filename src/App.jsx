@@ -55,6 +55,7 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
   const [activeScreen, setActiveScreen] = useState('home')
   const [selectedRoomId, setSelectedRoomId] = useState(null)
   const [currentUserId, setCurrentUserId] = useState(initialCurrentUserId)
+  const [chatOpen, setChatOpen] = useState(false)
   const { state: roomState, actions: roomActions } = useRoomStore()
   const remoteRoomStore = useRemoteRoomStore(authUser)
   const { state: workoutState, actions: workoutActions, storageError } = useWorkoutStore()
@@ -78,6 +79,7 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
 
   const navigateTo = (screen) => {
     setSelectedRoomId(null)
+    setChatOpen(false)
     setActiveScreen(screen)
   }
 
@@ -116,6 +118,7 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
       if (selectedRoom.source !== 'remote') workoutActions.removeRoomData(selectedRoom.id)
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('deukgeuni:refresh'))
       setSelectedRoomId(null)
+      setChatOpen(false)
       setActiveScreen('home')
     }
     return result
@@ -151,15 +154,17 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
   const Page = pages[activeScreen]
 
   return (
-    <div className="app-shell">
-      <main className="main-content">
+    <div className={`app-shell${chatOpen ? ' app-shell--chat' : ''}`}>
+      <main className={`main-content${chatOpen ? ' main-content--chat' : ''}`}>
         {selectedRoom ? (
           <WorkoutRoomPage
             authUser={authUser}
             displayName={getDisplayName(authProfile, authUser)}
             actions={activeWorkoutActions}
             currentUserId={currentUserId}
-            onBack={() => setSelectedRoomId(null)}
+            initialChatOpen={chatOpen}
+            onBack={() => { setSelectedRoomId(null); setChatOpen(false) }}
+            onChatChange={setChatOpen}
             onCreateInvitation={selectedRoom?.source === 'remote' ? remoteRoomStore.actions.createInvitation : null}
             onDeleteRoom={deleteRoom}
             onUpdateRoom={updateRoom}

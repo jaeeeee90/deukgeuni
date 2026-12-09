@@ -211,7 +211,7 @@ function ExerciseEntryCard({ entry, exercise, room, members, aiJoined, aiSets, c
   </div><span className="visually-hidden">{room.name}</span></article>
 }
 
-function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitation, onDeleteRoom, onUpdateRoom, state, currentUserId, onUserChange, actions: originalActions, storageError, workoutBusy }) {
+function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitation, onDeleteRoom, onUpdateRoom, state, currentUserId, onUserChange, actions: originalActions, storageError, workoutBusy, initialChatOpen = false, onChatChange }) {
   const [date, setDate] = useState(getLocalDateKey)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [category, setCategory] = useState(exerciseCategories[0])
@@ -220,7 +220,7 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
   const [deleteEntryId, setDeleteEntryId] = useState(null)
   const [managingRoom, setManagingRoom] = useState(false)
   const [friendInviteOpen, setFriendInviteOpen] = useState(false)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(initialChatOpen)
   const ai = useRoomAiFriend(room.source === 'remote' ? room.id : null, authUser?.id, date)
   const aiSetsByEntry = groupAiSetsByEntry(ai.sets, date)
   const actions = { ...originalActions, addSet: async (...params) => {
@@ -255,10 +255,10 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
     && authUser?.id
     && room.members.some((member) => member.id === authUser.id && member.status === 'active')
 
-  if (chatOpen) return <RoomChatPage aiJoined={ai.joined} authUser={authUser} onBack={() => setChatOpen(false)} room={room} />
+  if (chatOpen) return <RoomChatPage aiJoined={ai.joined} authUser={authUser} onBack={() => { setChatOpen(false); onChatChange?.(false) }} room={room} />
 
   return <section className="workout-room-page" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-    <header className="workout-room-header"><div className="workout-room-topbar"><button className="back-button workout-room-back" type="button" onClick={onBack}><span aria-hidden="true">←</span> 운동방 목록</button><span className="workout-room-user-name" title={displayName}>{displayName}</span><button className="room-chat-open-button" type="button" onClick={() => setChatOpen(true)} aria-label="운동방 채팅 열기">💬</button></div><div className="workout-room-heading"><div><p className="section-kicker">WORKOUT ROOM</p><h1>{room.name}</h1><p className="workout-room-members">👥 {formatMemberSummary(displayMembers)}</p>{room.description && <p className="workout-room-description">{room.description}</p>}</div><RoomIcon className={`workout-room-mark room-card__art--${room.color}`} color={room.color} symbol={room.symbol} /></div>{canManageRoom && <button className="room-manage-button" type="button" onClick={() => setManagingRoom(true)}><span aria-hidden="true">⚙</span> 방 관리</button>}{canInviteFriends && !canManageRoom && <button className="room-manage-button" type="button" onClick={() => setFriendInviteOpen(true)}><span aria-hidden="true">＋</span> 친구 초대</button>}<label className="dev-user-picker"><span>기록 확인 사용자</span><select aria-label="개발용 현재 사용자" value={currentUserId} onChange={(event) => onUserChange(event.target.value)}>{sortedMembers.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><p className="demo-storage-note">{room.source === 'remote' ? '이 방의 운동 기록은 Supabase에 저장되며 다른 기기와 공유됩니다.' : '테스트용 임시 기록은 이 브라우저에 저장됩니다.'}</p>{storageError && <p className="storage-protection-notice" role="alert">{room.source === 'remote' ? storageError : '기존 운동 기록을 해석하지 못해 데이터를 보호하고 있습니다. 브라우저 저장 데이터는 변경하지 않았습니다.'}</p>}</header>
+    <header className="workout-room-header"><div className="workout-room-topbar"><button className="back-button workout-room-back" type="button" onClick={onBack}><span aria-hidden="true">←</span> 운동방 목록</button><span className="workout-room-user-name" title={displayName}>{displayName}</span><button className="room-chat-open-button" type="button" onClick={() => { setChatOpen(true); onChatChange?.(true) }} aria-label="운동방 채팅 열기">💬</button></div><div className="workout-room-heading"><div><p className="section-kicker">WORKOUT ROOM</p><h1>{room.name}</h1><p className="workout-room-members">👥 {formatMemberSummary(displayMembers)}</p>{room.description && <p className="workout-room-description">{room.description}</p>}</div><RoomIcon className={`workout-room-mark room-card__art--${room.color}`} color={room.color} symbol={room.symbol} /></div>{canManageRoom && <button className="room-manage-button" type="button" onClick={() => setManagingRoom(true)}><span aria-hidden="true">⚙</span> 방 관리</button>}{canInviteFriends && !canManageRoom && <button className="room-manage-button" type="button" onClick={() => setFriendInviteOpen(true)}><span aria-hidden="true">＋</span> 친구 초대</button>}<label className="dev-user-picker"><span>기록 확인 사용자</span><select aria-label="개발용 현재 사용자" value={currentUserId} onChange={(event) => onUserChange(event.target.value)}>{sortedMembers.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><p className="demo-storage-note">{room.source === 'remote' ? '이 방의 운동 기록은 Supabase에 저장되며 다른 기기와 공유됩니다.' : '테스트용 임시 기록은 이 브라우저에 저장됩니다.'}</p>{storageError && <p className="storage-protection-notice" role="alert">{room.source === 'remote' ? storageError : '기존 운동 기록을 해석하지 못해 데이터를 보호하고 있습니다. 브라우저 저장 데이터는 변경하지 않았습니다.'}</p>}</header>
     <div className="workout-date-picker"><button className="date-arrow" type="button" aria-label="이전 날짜" onClick={() => changeDate(-1)}>‹</button><div className="workout-date-label"><span className="workout-date-icon" aria-hidden="true">▦</span><span>{formatDate(date)}</span>{date === today && <span className="today-badge">오늘</span>}</div><button className="date-arrow" type="button" aria-label="다음 날짜" onClick={() => changeDate(1)}>›</button></div>
     <p className="swipe-hint">화면을 좌우로 밀어 날짜를 바꿀 수 있어요.</p>
 
