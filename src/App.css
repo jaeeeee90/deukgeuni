@@ -2719,6 +2719,11 @@ body,
   color: var(--danger);
 }
 
+.danger-action {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
 .friend-inline-button,
 .text-action,
 .room-card__arrow,
