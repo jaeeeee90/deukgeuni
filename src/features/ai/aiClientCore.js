@@ -9,12 +9,13 @@ export function normalizeAiResult(data) {
 const edgeErrorCodes = new Set([
   'method_not_allowed', 'origin_not_allowed', 'missing_api_key', 'quota_exceeded',
   'gemini_auth_failed', 'model_unavailable', 'gemini_error', 'empty_response',
-  'timeout', 'network_error', 'internal_error',
+  'timeout', 'network_error', 'internal_error', 'invalid_ai_response',
+  'room_event_not_allowed', 'not_enabled',
 ])
 
 export function getAiErrorCode({ status = 0, body = null, error = null } = {}) {
   if (status === 401) return 'unauthorized'
-  if (status === 403) return body?.code === 'origin_not_allowed' ? 'origin_not_allowed' : 'forbidden'
+  if (status === 403) return edgeErrorCodes.has(body?.code) ? body.code : 'forbidden'
   if (status === 408 || status === 504) return 'timeout'
   if (status === 429) return 'quota_exceeded'
   if (edgeErrorCodes.has(body?.code) && body.code !== 'origin_not_allowed') return body.code
@@ -38,6 +39,9 @@ export function mapAiError(error) {
   if (code === 'empty_response') return 'AI 응답이 비어 있어요. 잠시 후 다시 시도해 주세요.'
   if (code === 'method_not_allowed') return 'AI 연결 요청 방식이 올바르지 않아요.'
   if (code === 'server_error' || code === 'gemini_error' || code === 'internal_error') return 'AI 서버에 일시적인 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
+  if (code === 'invalid_ai_response') return '김제미의 AI 응답을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.'
+  if (code === 'room_event_not_allowed') return '김제미가 이 운동방의 기록을 처리할 권한이 없어요.'
+  if (code === 'not_enabled') return '김제미가 현재 참여 중이 아니에요.'
   if (code === 'unverified_error') return 'AI 연결 상태를 확인하지 못했어요. 네트워크 또는 브라우저 보안 설정을 확인해 주세요.'
   return 'AI 연결 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'
 }

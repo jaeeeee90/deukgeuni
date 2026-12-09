@@ -47,6 +47,9 @@ test('AI 오류 코드를 사용자 메시지로 매핑한다', () => {
   assert.equal(mapAiError({ code: 'server_error' }), 'AI 서버에 일시적인 문제가 생겼어요. 잠시 후 다시 시도해 주세요.')
   assert.equal(mapAiError({ code: 'timeout' }), 'AI 응답 시간이 초과되었어요.')
   assert.equal(mapAiError({ code: 'unverified_error' }), 'AI 연결 상태를 확인하지 못했어요. 네트워크 또는 브라우저 보안 설정을 확인해 주세요.')
+  assert.equal(mapAiError({ code: 'invalid_ai_response' }), '김제미의 AI 응답을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.')
+  assert.equal(mapAiError({ code: 'room_event_not_allowed' }), '김제미가 이 운동방의 기록을 처리할 권한이 없어요.')
+  assert.equal(mapAiError({ code: 'not_enabled' }), '김제미가 현재 참여 중이 아니에요.')
 })
 
 test('서버 오류 본문과 HTTP 상태에서 안정적인 오류 코드를 추출한다', () => {
@@ -55,6 +58,7 @@ test('서버 오류 본문과 HTTP 상태에서 안정적인 오류 코드를 �
   assert.equal(getAiErrorCode({ status: 429, body: {} }), 'quota_exceeded')
   assert.equal(getAiErrorCode({ status: 502, body: {} }), 'server_error')
   assert.equal(getAiErrorCode({ status: 0, body: null }), 'unverified_error')
+  assert.equal(getAiErrorCode({ status: 502, body: { code: 'invalid_ai_response' } }), 'invalid_ai_response')
 })
 
 test('근거 없는 403과 읽을 수 없는 응답을 Origin 오류로 단정하지 않는다', () => {
