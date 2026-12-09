@@ -7,6 +7,7 @@ import RoomManageDialog from '../rooms/RoomManageDialog.jsx'
 import RoomChatPage from '../chat/RoomChatPage.jsx'
 import { getSavedSetEventId, getWorkoutDisplayMembers, groupAiSetsByEntry } from '../ai/aiFriendDisplay.js'
 import { runAiFriendEvent, useRoomAiFriend } from '../ai/useRoomAiFriend.js'
+import { DELETE_EXERCISE_CONFIRMATION } from '../deletion/deletionPolicy.js'
 import { exerciseCategories, exercises } from './exerciseCatalog.js'
 import { getExercisesForPicker } from './exerciseSelection.js'
 import {
@@ -200,7 +201,7 @@ function DeleteExerciseDialog({ exerciseName, onCancel, onConfirm, disabled }) {
     setDeleting(true)
     try { await onConfirm() } finally { setDeleting(false) }
   }
-  return <div className="workout-modal-backdrop"><section className="delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-exercise-title"><div className="delete-dialog__icon" aria-hidden="true">!</div><h3 id="delete-exercise-title">운동 종목을 삭제할까요?</h3><p><b>{exerciseName}</b> 및 모든 참여자의 해당 세트 기록이 함께 삭제됩니다. 참여 상태는 유지됩니다.</p><div className="delete-dialog__actions"><button className="secondary-action" disabled={disabled || deleting} type="button" onClick={onCancel}>취소</button><button className="danger-action" disabled={disabled || deleting} type="button" onClick={confirm}>{deleting ? '삭제 중…' : '기록 삭제'}</button></div></section></div>
+  return <div className="workout-modal-backdrop"><section className="delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-exercise-title"><div className="delete-dialog__icon" aria-hidden="true">!</div><h3 id="delete-exercise-title">운동 종목을 삭제할까요?</h3><p><b>{exerciseName}</b> {DELETE_EXERCISE_CONFIRMATION}</p><div className="delete-dialog__actions"><button className="secondary-action" disabled={disabled || deleting} type="button" onClick={onCancel}>취소</button><button className="danger-action" disabled={disabled || deleting} type="button" onClick={confirm}>{deleting ? '삭제 중…' : '기록 삭제'}</button></div></section></div>
 }
 
 function AttendanceControl({ roomId, date, currentUserId, state, actions, disabled }) {

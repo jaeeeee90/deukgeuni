@@ -114,6 +114,7 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
       : roomActions.deleteRoom(selectedRoom.id, currentUserId)
     if (!result.error) {
       if (selectedRoom.source !== 'remote') workoutActions.removeRoomData(selectedRoom.id)
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('deukgeuni:refresh'))
       setSelectedRoomId(null)
       setActiveScreen('home')
     }

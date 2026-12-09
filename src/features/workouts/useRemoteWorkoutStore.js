@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
+import { mapDeletionError } from '../deletion/deletionPolicy.js'
 import {
   addCustomExercise as addCustomExerciseState,
   createInitialWorkoutState,
@@ -10,6 +11,7 @@ const entrySelect = 'id,room_id,workout_date,exercise_id,exercise_name,exercise_
 
 function mapWorkoutError(error) {
   const message = String(error?.message ?? '').toLowerCase()
+  if (message.includes('workout_entry_') || message.includes('workout_set_')) return mapDeletionError(error)
   if (message.includes('duplicate') || error?.code === '23505') return '이 날짜에 이미 추가한 운동 종목이에요.'
   if (message.includes('not_room_member') || error?.code === '42501') return '이 운동방의 회원만 기록을 변경할 수 있어요.'
   if (message.includes('recording_method_mismatch')) return '운동 기록 방식이 맞지 않아요.'
@@ -115,6 +117,7 @@ export function useRemoteWorkoutStore(roomId, userId) {
         return { error: message }
       }
       await refresh()
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('deukgeuni:refresh'))
       return { data: result.data ?? null, error: null }
     } catch (mutationError) {
       const message = mapWorkoutError(mutationError)
@@ -153,7 +156,7 @@ export function useRemoteWorkoutStore(roomId, userId) {
   }, [])
 
   const removeExercise = useCallback((entryId) => runMutation(async () => {
-    const { error: deleteError } = await supabase.from('workout_entries').delete().eq('id', entryId)
+    const { error: deleteError } = await supabase.rpc('delete_workout_entry', { p_entry_id: entryId })
     return { data: null, error: deleteError }
   }), [runMutation])
 
@@ -187,7 +190,7 @@ export function useRemoteWorkoutStore(roomId, userId) {
   const removeSet = useCallback((setId, currentUserId) => {
     if (currentUserId !== userId) return Promise.resolve({ error: '본인의 기록만 삭제할 수 있어요.' })
     return runMutation(async () => {
-      const { error: deleteError } = await supabase.from('workout_sets').delete().eq('id', setId).eq('user_id', userId)
+      const { error: deleteError } = await supabase.rpc('delete_workout_set', { p_set_id: setId })
       return { data: null, error: deleteError }
     })
   }, [runMutation, userId])

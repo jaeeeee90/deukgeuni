@@ -2,6 +2,7 @@ import { useState } from 'react'
 import RoomIcon from '../../components/RoomIcon.jsx'
 import RoomFriendInviteDialog from '../friends/RoomFriendInviteDialog.jsx'
 import InviteLinkPanel from '../invitations/InviteLinkPanel.jsx'
+import { DELETE_ROOM_CONFIRMATION } from '../deletion/deletionPolicy.js'
 import { roomIconOptions } from './roomData.js'
 
 function getErrorMessage(error) {
@@ -76,7 +77,7 @@ function RoomManageDialog({ authUser, room, onClose, onCreateInvitation, onDelet
         </form> : <div className="room-delete-confirmation">
           <div className="delete-dialog__icon" aria-hidden="true">!</div>
           <h3>운동방을 삭제할까요?</h3>
-          <p>{room.source === 'remote' ? <><b>{room.name}</b>을(를) 목록에서 숨깁니다. 이 브라우저의 임시 운동 기록은 삭제되지 않아요.</> : <><b>{room.name}</b>과(와) 해당 방의 모든 날짜별 운동 종목, 세트 기록, 참여 상태가 함께 삭제됩니다. 이 작업은 되돌릴 수 없어요.</>}</p>
+          <p>{room.source === 'remote' ? <><b>{room.name}</b>을(를) 삭제합니다. {DELETE_ROOM_CONFIRMATION}</> : <><b>{room.name}</b>과(와) 해당 방의 모든 날짜별 운동 종목, 세트 기록, 참여 상태가 함께 삭제됩니다. 이 작업은 되돌릴 수 없어요.</>}</p>
           {error && <p className="field-error room-form-error" role="alert">{error}</p>}
           <div className="delete-dialog__actions">
             <button className="secondary-action" disabled={saving} type="button" onClick={() => setConfirmingDelete(false)}>취소</button>

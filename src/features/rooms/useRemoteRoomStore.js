@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
+import { mapDeletionError } from '../deletion/deletionPolicy.js'
 import { getFirstRpcRow } from '../invitations/invitationData.js'
 import { normalizeRemoteRooms } from './remoteRoomData.js'
 
@@ -7,6 +8,7 @@ const roomSelect = 'id,name,description,symbol,color,creator_id,created_at,updat
 
 function mapRoomError(error) {
   const message = String(error?.message ?? '').toLowerCase()
+  if (message.includes('room_delete_not_allowed') || message.includes('room_not_found')) return mapDeletionError(error)
   if (message.includes('invalid_room_name')) return '운동방 이름은 공백 없이 1~30자로 입력해 주세요.'
   if (message.includes('invalid_room_description')) return '운동방 설명은 100자 이하로 입력해 주세요.'
   if (message.includes('invalid_room_icon')) return '운동방 아이콘을 다시 선택해 주세요.'
@@ -93,6 +95,14 @@ export function useRemoteRoomStore(user) {
     }
   }, [loadRooms, userId])
 
+  useEffect(() => {
+    if (!supabase || !userId) return undefined
+    const channel = supabase.channel(`rooms-list-${userId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => { void loadRooms({ force: true }) })
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [loadRooms, userId])
+
   const runMutation = useCallback(async (operation) => {
     if (!supabase || !userId) return { error: '로그인 상태를 확인한 뒤 다시 시도해 주세요.' }
     if (requestInFlight.current) return { error: '처리 중이에요. 잠시만 기다려 주세요.' }
@@ -148,10 +158,7 @@ export function useRemoteRoomStore(user) {
   }), [runMutation])
 
   const deleteRoom = useCallback((roomId) => runMutation(async () => {
-    const { data, error } = await supabase
-      .from('rooms')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', roomId)
+    const { data, error } = await supabase.rpc('delete_room_permanently', { p_room_id: roomId })
     return { data, error }
   }), [runMutation])
 
