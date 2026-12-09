@@ -15,9 +15,19 @@
 }
 
 .welcome-header {
-  position: relative;
-  padding: 28px 0 27px;
+  padding: 15px 18px 14px;
+  border-bottom: 1px solid #1d2b48;
+  background: #101a31;
   text-align: center;
+}
+
+.eyebrow,
+.section-kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
 }
 
 .brand-mark {
@@ -35,25 +45,6 @@
   box-shadow: 0 5px 12px var(--brand-primary)33;
 }
 
-.eyebrow,
-.section-kicker {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.welcome-header h1 {
-  margin: 2px 0 0;
-  color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -2px;
-  line-height: 1.25;
-}
-
 .brand-sparkle {
   position: relative;
   top: -16px;
@@ -63,38 +54,36 @@
   font-size: 16px;
 }
 
+.welcome-wordmark {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: 'DM Sans', 'Apple SD Gothic Neo', sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  line-height: 1;
+}
+
 .welcome-message {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
 }
 
 .welcome-user {
   max-width: 100%;
-  margin: 8px auto 0;
+  margin: 5px auto 0;
   overflow: hidden;
-  color: #9b8175;
-  font-size: 12px;
+  color: var(--text-muted);
+  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.welcome-user b {
-  color: var(--text-primary);
-}
-
-.welcome-doodle {
-  position: absolute;
-  top: 68px;
-  right: 7%;
-  color: #9fc8ad;
-  font-size: 25px;
-  transform: rotate(-15deg);
-}
-
 .room-section {
-  padding-top: 17px;
-  border-top: 1px solid var(--line);
+  padding-top: 13px;
 }
 
 .section-heading {

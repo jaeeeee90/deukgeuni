@@ -10,12 +10,9 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
   return (
     <>
       <header className="welcome-header">
-        <div className="brand-mark" aria-hidden="true">ㄷ</div>
-        <p className="eyebrow">친구와 함께하는 운동 기록</p>
-        <p className="welcome-user" title={displayName}>안녕하세요, <b>{displayName}</b>님</p>
-        <h1>득근이<span className="brand-sparkle" aria-hidden="true">✦</span></h1>
-        <p className="welcome-message">오늘도 친구들과 함께 득근!</p>
-        <div className="welcome-doodle" aria-hidden="true">✿</div>
+        <h1 className="welcome-wordmark">득근이</h1>
+        <p className="welcome-message">친구들과 함께하는 운동기록</p>
+        <p className="welcome-user" title={displayName}>{displayName}님</p>
       </header>
       <section className="room-section" aria-labelledby="rooms-heading">
         <div className="section-heading">
