@@ -5,7 +5,7 @@ import RoomIcon from '../../components/RoomIcon.jsx'
 import RoomFriendInviteDialog from '../friends/RoomFriendInviteDialog.jsx'
 import RoomManageDialog from '../rooms/RoomManageDialog.jsx'
 import RoomChatPage from '../chat/RoomChatPage.jsx'
-import { AI_FRIEND_MEMBER, groupAiSetsByEntry } from '../ai/aiFriendDisplay.js'
+import { getSavedSetEventId, getWorkoutDisplayMembers, groupAiSetsByEntry } from '../ai/aiFriendDisplay.js'
 import { runAiFriendEvent, useRoomAiFriend } from '../ai/useRoomAiFriend.js'
 import { exerciseCategories, exercises } from './exerciseCatalog.js'
 import { getExercisesForPicker } from './exerciseSelection.js'
@@ -220,11 +220,11 @@ function AttendanceControl({ roomId, date, currentUserId, state, actions, disabl
   return <section className="attendance-card" aria-label="오늘의 참여 상태"><div><p className="attendance-card__title">오늘 운동에 참여하나요?</p><p className="attendance-card__hint">미참여여도 모두의 기록을 볼 수 있어요.</p></div><div className="attendance-options"><button className={`attendance-option${status === 'attending' ? ' is-selected' : ''}`} disabled={disabled || saving} type="button" aria-pressed={status === 'attending'} onClick={() => update('attending')}>참여</button><button className={`attendance-option attendance-option--no${status === 'not_attending' ? ' is-selected' : ''}`} disabled={disabled || saving} type="button" aria-pressed={status === 'not_attending'} onClick={() => update('not_attending')}>미참여</button></div>{error && <p className="field-error" role="alert">{error}</p>}</section>
 }
 
-function ExerciseEntryCard({ entry, exercise, room, members, aiSets, currentUserId, state, actions, onDelete, disabled }) {
+function ExerciseEntryCard({ entry, exercise, room, members, aiJoined, aiSets, currentUserId, state, actions, onDelete, disabled }) {
   if (!exercise) return null
+  const recordMembers = getWorkoutDisplayMembers(members, aiJoined || aiSets.length > 0)
   return <article className="exercise-entry-card"><div className="exercise-entry-heading"><div className="exercise-entry-title"><ExerciseIcon exercise={exercise} /><div><p className="exercise-entry-category">{exercise.categories.join(' · ')}</p><h3>{exercise.name}</h3></div></div><button className="exercise-delete-button" disabled={disabled} type="button" onClick={() => onDelete(entry.id)}>삭제</button></div><div className="member-record-list">
-    {members.map((member) => <MemberRecord actions={actions} currentUserId={currentUserId} disabled={disabled} entryId={entry.id} key={member.id} member={member} recordingMethod={exercise.recordingMethod} sets={getSetsForExercise(state, entry.id, member.id)} />)}
-    {aiSets?.length > 0 && <MemberRecord member={AI_FRIEND_MEMBER} sets={aiSets} />}
+    {recordMembers.map((member) => <MemberRecord actions={actions} currentUserId={currentUserId} disabled={disabled} entryId={entry.id} key={member.id} member={member} recordingMethod={exercise.recordingMethod} sets={member.readOnly ? aiSets : getSetsForExercise(state, entry.id, member.id)} />)}
   </div><span className="visually-hidden">{room.name}</span></article>
 }
 
@@ -242,8 +242,9 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
   const aiSetsByEntry = groupAiSetsByEntry(ai.sets, date)
   const actions = { ...originalActions, addSet: async (...params) => {
     const result = await originalActions.addSet(...params)
-    const id = (Array.isArray(result?.data) ? result.data[0] : result?.data)?.id
-    if (ai.joined && !result?.error && id) {
+    // The server checks whether the AI is currently enabled; the local status can lag.
+    const id = getSavedSetEventId(room, authUser?.id, ai, result)
+    if (id) {
       void runAiFriendEvent(room.id, 'set', id).then((reply) => { if (reply.error) setNotice(reply.error) })
     }
     return result
@@ -251,7 +252,8 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
   const touchStart = useRef(null)
   const disabled = Boolean(storageError || workoutBusy)
   const currentEntries = getExercisesForDate(state, room.id, date)
-  const sortedMembers = [...room.members].sort((first, second) => first.name.localeCompare(second.name, 'ko'))
+  const sortedMembers = getWorkoutDisplayMembers(room.members, false)
+  const displayMembers = getWorkoutDisplayMembers(room.members, ai.joined)
   const exercisesById = useMemo(() => new Map([...exercises, ...state.customExercises].map((exercise) => [exercise.id, exercise])), [state.customExercises])
   const selectedDeleteEntry = currentEntries.find((entry) => entry.id === deleteEntryId)
   const deleteExercise = selectedDeleteEntry ? exercisesById.get(selectedDeleteEntry.exerciseId) : null
@@ -273,20 +275,14 @@ function WorkoutRoomPage({ authUser, displayName, room, onBack, onCreateInvitati
   if (chatOpen) return <RoomChatPage aiJoined={ai.joined} authUser={authUser} onBack={() => setChatOpen(false)} room={room} />
 
   return <section className="workout-room-page" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-    <header className="workout-room-header"><div className="workout-room-topbar"><button className="back-button workout-room-back" type="button" onClick={onBack}><span aria-hidden="true">←</span> 운동방 목록</button><span className="workout-room-user-name" title={displayName}>{displayName}</span><button className="room-chat-open-button" type="button" onClick={() => setChatOpen(true)} aria-label="운동방 채팅 열기">💬</button></div><div className="workout-room-heading"><div><p className="section-kicker">WORKOUT ROOM</p><h1>{room.name}</h1><p className="workout-room-members">👥 {formatMemberSummary(room.members)}</p>{room.description && <p className="workout-room-description">{room.description}</p>}</div><RoomIcon className={`workout-room-mark room-card__art--${room.color}`} color={room.color} symbol={room.symbol} /></div>{canManageRoom && <button className="room-manage-button" type="button" onClick={() => setManagingRoom(true)}><span aria-hidden="true">⚙</span> 방 관리</button>}{canInviteFriends && !canManageRoom && <button className="room-manage-button" type="button" onClick={() => setFriendInviteOpen(true)}><span aria-hidden="true">＋</span> 친구 초대</button>}<label className="dev-user-picker"><span>기록 확인 사용자</span><select aria-label="개발용 현재 사용자" value={currentUserId} onChange={(event) => onUserChange(event.target.value)}>{sortedMembers.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><p className="demo-storage-note">{room.source === 'remote' ? '이 방의 운동 기록은 Supabase에 저장되며 다른 기기와 공유됩니다.' : '테스트용 임시 기록은 이 브라우저에 저장됩니다.'}</p>{storageError && <p className="storage-protection-notice" role="alert">{room.source === 'remote' ? storageError : '기존 운동 기록을 해석하지 못해 데이터를 보호하고 있습니다. 브라우저 저장 데이터는 변경하지 않았습니다.'}</p>}</header>
+    <header className="workout-room-header"><div className="workout-room-topbar"><button className="back-button workout-room-back" type="button" onClick={onBack}><span aria-hidden="true">←</span> 운동방 목록</button><span className="workout-room-user-name" title={displayName}>{displayName}</span><button className="room-chat-open-button" type="button" onClick={() => setChatOpen(true)} aria-label="운동방 채팅 열기">💬</button></div><div className="workout-room-heading"><div><p className="section-kicker">WORKOUT ROOM</p><h1>{room.name}</h1><p className="workout-room-members">👥 {formatMemberSummary(displayMembers)}</p>{room.description && <p className="workout-room-description">{room.description}</p>}</div><RoomIcon className={`workout-room-mark room-card__art--${room.color}`} color={room.color} symbol={room.symbol} /></div>{canManageRoom && <button className="room-manage-button" type="button" onClick={() => setManagingRoom(true)}><span aria-hidden="true">⚙</span> 방 관리</button>}{canInviteFriends && !canManageRoom && <button className="room-manage-button" type="button" onClick={() => setFriendInviteOpen(true)}><span aria-hidden="true">＋</span> 친구 초대</button>}<label className="dev-user-picker"><span>기록 확인 사용자</span><select aria-label="개발용 현재 사용자" value={currentUserId} onChange={(event) => onUserChange(event.target.value)}>{sortedMembers.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label><p className="demo-storage-note">{room.source === 'remote' ? '이 방의 운동 기록은 Supabase에 저장되며 다른 기기와 공유됩니다.' : '테스트용 임시 기록은 이 브라우저에 저장됩니다.'}</p>{storageError && <p className="storage-protection-notice" role="alert">{room.source === 'remote' ? storageError : '기존 운동 기록을 해석하지 못해 데이터를 보호하고 있습니다. 브라우저 저장 데이터는 변경하지 않았습니다.'}</p>}</header>
     <div className="workout-date-picker"><button className="date-arrow" type="button" aria-label="이전 날짜" onClick={() => changeDate(-1)}>‹</button><div className="workout-date-label"><span className="workout-date-icon" aria-hidden="true">▦</span><span>{formatDate(date)}</span>{date === today && <span className="today-badge">오늘</span>}</div><button className="date-arrow" type="button" aria-label="다음 날짜" onClick={() => changeDate(1)}>›</button></div>
     <p className="swipe-hint">화면을 좌우로 밀어 날짜를 바꿀 수 있어요.</p>
-    {ai.joined && <section className="attendance-card" aria-label="운동방 참여자">
-      <div><p className="attendance-card__title">운동방 참여자</p><ul>
-        {sortedMembers.map((member) => <li key={member.id}>{member.name}</li>)}
-        <li><span className="member-avatar" aria-hidden="true">{AI_FRIEND_MEMBER.name.slice(0, 1)}</span> {AI_FRIEND_MEMBER.name} (AI 친구)</li>
-      </ul></div>
-    </section>}
 
     <AttendanceControl actions={actions} currentUserId={currentUserId} date={date} disabled={disabled} roomId={room.id} state={state} />
     <div className="workout-list-heading"><div><p className="section-kicker">TODAY’S EXERCISES</p><h2>오늘의 운동 <span>{currentEntries.length}</span></h2></div><button className="add-exercise-button" disabled={disabled} type="button" onClick={() => { setPickerNotice(''); setPickerOpen(true) }}><span aria-hidden="true">＋</span> 운동 종목 추가</button></div>
     {notice && <p className="workout-notice" role="status">{notice}</p>}
-    {currentEntries.length === 0 ? <div className="empty-workout-state"><span className="empty-workout-icon" aria-hidden="true">🌱</span><p>이 날짜에는 아직 운동 종목이 없어요.</p><span>운동 종목을 추가해 기록을 시작해 보세요.</span></div> : <div className="exercise-entry-list">{currentEntries.map((entry) => <ExerciseEntryCard actions={actions} aiSets={aiSetsByEntry.get(entry.id)} currentUserId={currentUserId} disabled={disabled} entry={entry} exercise={exercisesById.get(entry.exerciseId)} key={entry.id} members={sortedMembers} onDelete={setDeleteEntryId} room={room} state={state} />)}</div>}
+    {currentEntries.length === 0 ? <div className="empty-workout-state"><span className="empty-workout-icon" aria-hidden="true">🌱</span><p>이 날짜에는 아직 운동 종목이 없어요.</p><span>운동 종목을 추가해 기록을 시작해 보세요.</span></div> : <div className="exercise-entry-list">{currentEntries.map((entry) => <ExerciseEntryCard actions={actions} aiJoined={ai.joined} aiSets={aiSetsByEntry.get(entry.id) ?? []} currentUserId={currentUserId} disabled={disabled} entry={entry} exercise={exercisesById.get(entry.exerciseId)} key={entry.id} members={room.members} onDelete={setDeleteEntryId} room={room} state={state} />)}</div>}
     {pickerOpen && <ExercisePicker actions={actions} category={category} currentUserId={currentUserId} disabled={disabled} notice={pickerNotice} onCategoryChange={setCategory} onChoose={chooseExercise} onClose={() => setPickerOpen(false)} roomId={room.id} state={state} />}
     {deleteEntryId && deleteExercise && <DeleteExerciseDialog disabled={disabled} exerciseName={deleteExercise.name} onCancel={() => setDeleteEntryId(null)} onConfirm={async () => { const result = await actions.removeExercise(deleteEntryId); if (result?.error) { setNotice(result.error); return } setDeleteEntryId(null); setNotice(`${deleteExercise.name}과 연결된 모든 세트 기록을 삭제했어요.`) }} />}
     {managingRoom && <RoomManageDialog ai={ai} authUser={authUser} room={room} onClose={() => setManagingRoom(false)} onCreateInvitation={onCreateInvitation} onDelete={onDeleteRoom} onSave={async (input) => { const result = await onUpdateRoom(input); if (!result?.error) setManagingRoom(false); return result }} />}

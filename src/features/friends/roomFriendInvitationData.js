@@ -6,6 +6,16 @@ function nonEmptyString(value) {
   return typeof value === 'string' && value.length > 0
 }
 
+export function getRoomInviteSelection(options, selectedIds) {
+  const selection = { inviteAi: false, friendIds: [] }
+  for (const option of options) {
+    if (!selectedIds.has(option.userId) || option.isMember || option.isPending || option.loading) continue
+    if (option.isAi) selection.inviteAi = true
+    else selection.friendIds.push(option.userId)
+  }
+  return selection
+}
+
 export function normalizeRoomFriendInvitationStatuses(values) {
   if (!Array.isArray(values)) return {}
   return values.reduce((result, value) => {

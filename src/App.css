@@ -2129,21 +2129,33 @@
   background: #172238;
 }
 
-.room-friend-invite-item.is-disabled {
-  background: #faf7f5;
-}
-
-.room-friend-invite-item label {
+.room-friend-invite-content {
   display: flex;
   min-width: 0;
   flex: 1;
   align-items: center;
   gap: 10px;
+}
+
+.room-friend-invite-item:not(.is-disabled) label {
   cursor: pointer;
 }
 
-.room-friend-invite-item.is-disabled label {
-  cursor: default;
+.room-friend-invite-identity {
+  display: grid;
+  min-width: 0;
+}
+
+.room-friend-invite-subtitle {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.room-friend-invite-item .room-friend-invite-remove {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
 }
 
 .room-friend-invite-item input {

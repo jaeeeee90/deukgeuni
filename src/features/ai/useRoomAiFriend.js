@@ -81,7 +81,7 @@ export function useRoomAiFriend(roomId, userId, date) {
   }, [scope, roomId, date])
 
   const setJoined = useCallback(async (next) => {
-    if (!scope) return
+    if (!scope) return { error: 'AI 친구 정보를 확인하지 못했어요.' }
     setMutation({ scope, saving: true })
     try {
       const { error } = await supabase.rpc('set_room_ai_friend', { p_room_id: roomId, p_enabled: next })
@@ -89,8 +89,11 @@ export function useRoomAiFriend(roomId, userId, date) {
       setData((old) => old?.scope === scope ? { ...old, joined: next } : old)
       window.dispatchEvent(new CustomEvent(refreshed, { detail: roomId }))
       setMutation({ scope, saving: false })
+      return { error: null }
     } catch {
-      setMutation({ scope, saving: false, error: 'AI 친구 참여 상태를 변경하지 못했어요.' })
+      const error = 'AI 친구 참여 상태를 변경하지 못했어요.'
+      setMutation({ scope, saving: false, error })
+      return { error }
     }
   }, [roomId, scope])
 
