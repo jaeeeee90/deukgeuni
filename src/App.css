@@ -8,6 +8,10 @@
   overflow: clip;
 }
 
+:root {
+  --screen-content-top: 36px;
+}
+
 .splash-screen {
   position: fixed;
   z-index: 100;
@@ -94,7 +98,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
+  padding: var(--screen-content-top) 0 12px;
   border-bottom: 1px solid #1d2b48;
   background: transparent;
   text-align: left;
@@ -1172,7 +1176,7 @@
 
 .workout-room-page {
   min-height: calc(100svh - 95px);
-  padding: 10px 0 32px;
+  padding: var(--screen-content-top) 0 32px;
   touch-action: pan-y;
 }
 
