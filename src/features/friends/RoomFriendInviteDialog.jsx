@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AI_FRIEND_MEMBER } from '../ai/aiFriendDisplay.js'
 import { useRoomFriendInvitationStore } from './useRoomFriendInvitationStore.js'
 
 function FriendAvatar({ name, avatarUrl }) {
@@ -12,7 +13,7 @@ function getOptionStatus(option) {
   return '초대 가능'
 }
 
-function RoomFriendInviteDialog({ room, user, onClose }) {
+function RoomFriendInviteDialog({ room, user, onClose, ai }) {
   const store = useRoomFriendInvitationStore(room, user)
   const [selectedIds, setSelectedIds] = useState(() => new Set())
   const [notice, setNotice] = useState('')
@@ -52,6 +53,12 @@ function RoomFriendInviteDialog({ room, user, onClose }) {
         <button className="picker-close" disabled={store.saving} type="button" aria-label="친구 초대 닫기" onClick={onClose}>×</button>
       </div>
       <p className="room-friend-invite-description"><b>{room.name}</b>에서 함께 운동할 친구를 선택해 주세요.</p>
+      {ai?.enabled && room.creatorId === user?.id && <section aria-label="AI 친구">
+        <p><FriendAvatar name={AI_FRIEND_MEMBER.name} /> {AI_FRIEND_MEMBER.name} (AI 친구) · {ai.loading ? '확인 중' : ai.joined ? '참여 중' : '미참여'}</p>
+        {!ai.joined && <p>초대하면 최근 방 채팅과 운동 기록 일부를 사용해 가상 기록과 답변을 만들어요.</p>}
+        <button className="secondary-action" type="button" disabled={ai.loading || ai.saving} onClick={() => ai.setJoined(!ai.joined)}>{ai.joined ? 'AI 친구 내보내기' : 'AI 친구 초대'}</button>
+        {ai.error && <p className="field-error" role="alert">{ai.error}</p>}
+      </section>}
       {store.loading ? <p className="friend-loading" role="status">친구목록을 불러오고 있어요.</p> : store.options.length === 0 ? <p className="friend-empty-state">초대할 수 있는 친구가 없어요. 먼저 친구를 추가해 주세요.</p> : <ul className="room-friend-invite-list">
         {store.options.map((option) => {
           const disabled = option.isMember || option.isPending || store.saving

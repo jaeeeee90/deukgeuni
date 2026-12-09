@@ -11,7 +11,7 @@ function getErrorMessage(error) {
   return '방 정보를 저장하지 못했어요. 다시 시도해 주세요.'
 }
 
-function RoomManageDialog({ authUser, room, onClose, onCreateInvitation, onDelete, onSave }) {
+function RoomManageDialog({ authUser, room, onClose, onCreateInvitation, onDelete, onSave, ai }) {
   const [name, setName] = useState(room.name)
   const [description, setDescription] = useState(room.description ?? '')
   const [selectedIcon, setSelectedIcon] = useState(`${room.symbol}:${room.color}`)
@@ -84,7 +84,7 @@ function RoomManageDialog({ authUser, room, onClose, onCreateInvitation, onDelet
           </div>
         </div>}
       </section>
-      {friendInviteOpen && <RoomFriendInviteDialog room={room} user={authUser} onClose={() => setFriendInviteOpen(false)} />}
+      {friendInviteOpen && <RoomFriendInviteDialog ai={ai} room={room} user={authUser} onClose={() => setFriendInviteOpen(false)} />}
     </div>
   )
 }
