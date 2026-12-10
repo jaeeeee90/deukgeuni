@@ -194,7 +194,7 @@
 .statistics-section-heading h2 {
   margin: 2px 0 0;
   color: var(--text-primary);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
 }
 

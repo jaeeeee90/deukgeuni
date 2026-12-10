@@ -210,7 +210,7 @@
 
 .section-heading h2 {
   margin: 0;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.7px;
@@ -225,7 +225,7 @@
   border-radius: 50%;
   color: #e17e65;
   background: #fae8df;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 11px;
   vertical-align: 2px;
 }
@@ -258,7 +258,7 @@
 .empty-room-state p {
   margin: 8px 0 0;
   color: #655d64;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 700;
 }
@@ -362,9 +362,9 @@
 .room-card__name {
   overflow: hidden;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -431,6 +431,7 @@
   color: #aaa4ac;
   background: transparent;
   font-size: 9px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -496,7 +497,7 @@
 .page-title {
   margin: 3px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -539,7 +540,7 @@
   border-radius: 15px;
   color: #9d6f5d;
   background: #fff0e9;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
 }
 
@@ -556,9 +557,9 @@
 .friend-name {
   flex: 1;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .friend-status {
@@ -614,7 +615,7 @@
 .my-friend-code-card h2 {
   margin: 2px 0 4px;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 22px;
   letter-spacing: 1px;
 }
@@ -655,7 +656,7 @@
 .friend-section-heading h2 {
   margin: 2px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
 }
 
@@ -753,7 +754,7 @@
 .room-invitation-copy b {
   overflow: hidden;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -938,7 +939,7 @@
 .statistics-notice p {
   margin: 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.6;
@@ -1056,7 +1057,7 @@
 .placeholder-screen h1 {
   margin: 3px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 27px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -1199,7 +1200,7 @@
   overflow: hidden;
   flex-shrink: 0;
   color: #766c73;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -1216,7 +1217,7 @@
 .workout-room-heading h1 {
   margin: 2px 0 3px;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -1px;
@@ -1404,7 +1405,7 @@
 .workout-list-heading h2 {
   margin: 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.6px;
@@ -1412,7 +1413,7 @@
 
 .workout-list-heading h2 span {
   color: #d99078;
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
 }
 
@@ -1458,7 +1459,7 @@
 
 .empty-workout-state p {
   color: #68616a;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 700;
 }
@@ -1521,9 +1522,9 @@
   margin: 0;
   overflow: hidden;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1571,14 +1572,14 @@
   border-radius: 9px;
   color: #9d6f5d;
   background: #f8e6dc;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 11px;
 }
 
 .member-record__heading h4 {
   margin: 0;
   color: #57515a;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1760,7 +1761,7 @@
 .delete-dialog h3 {
   margin: 2px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
 }
 
@@ -2061,7 +2062,7 @@
 .invite-link-panel__heading h4 {
   margin: 2px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
 }
 
@@ -2135,7 +2136,7 @@
 .room-delete-confirmation h3 {
   margin: 2px 0 0;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
 }
 
@@ -2382,7 +2383,7 @@
 .direct-exercise-form__title {
   margin: 0 0 10px;
   color: var(--text-primary);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
 }
@@ -2454,7 +2455,7 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
 
 .invite-page h1 {
   margin: 4px 0 0;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 31px;
   letter-spacing: -1.4px;
 }
@@ -2484,7 +2485,7 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
   overflow: hidden;
   margin: 2px 0 4px;
   color: var(--ink);
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2525,9 +2526,13 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
 
 .auth-page h1 {
   margin: 4px 0 0;
-  font-family: 'Gowun Dodum', sans-serif;
+  font-family: var(--font-body);
   font-size: 31px;
   letter-spacing: -1.4px;
+}
+
+.auth-page #auth-title {
+  font-family: 'Gowun Dodum', sans-serif;
 }
 
 .auth-description {
@@ -2549,7 +2554,7 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
 }
 
 .auth-heading { margin-bottom: 18px; }
-.auth-heading h2 { margin: 0; font-family: 'Gowun Dodum', sans-serif; font-size: 22px; }
+.auth-heading h2 { margin: 0; font-family: var(--font-body); font-size: 22px; }
 
 .auth-field { display: grid; gap: 7px; margin-top: 12px; color: #6f6870; font-size: 11px; font-weight: 600; }
 .auth-field input {
@@ -2576,7 +2581,7 @@ button:disabled { opacity: 0.52; cursor: not-allowed; }
   background: var(--coral);
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .auth-submit:hover { background: #e97f66; }

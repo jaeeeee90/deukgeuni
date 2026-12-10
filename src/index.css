@@ -1,7 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Gowun+Dodum&display=swap');
+@import url('/fonts/pretendard/pretendard-variable.css');
+@import url('/fonts/brand/brand.css');
 
 :root {
-  font-family: 'DM Sans', 'Gowun Dodum', 'Apple SD Gothic Neo', sans-serif;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   color: var(--text-primary);
   background: var(--bg-app);
   font-synthesis: none;
@@ -52,6 +54,7 @@ button,
 input,
 textarea,
 select {
+  font-family: inherit;
   touch-action: manipulation;
 }
 
@@ -65,6 +68,7 @@ select {
 
 button {
   font: inherit;
+  font-weight: 500;
 }
 
 #root {

@@ -1,0 +1,41 @@
+/* Existing brand fonts only; DM Sans and Gowun Dodum from Google Fonts. Glyphs: 득근이.ㄷ */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./brand-0.woff2) format('woff2');
+  unicode-range: U+2e, U+1100, U+1103, U+110b, U+1173, U+1175, U+11a8, U+11ab, U+3137, U+adf8-adf9, U+adfc, U+ae30-ae31, U+ae34, U+b4dc-b4dd, U+b4e0, U+b514-b515, U+b518, U+c73c-c73d, U+c740, U+c774-c775, U+c778;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./brand-0.woff2) format('woff2');
+  unicode-range: U+2e, U+1100, U+1103, U+110b, U+1173, U+1175, U+11a8, U+11ab, U+3137, U+adf8-adf9, U+adfc, U+ae30-ae31, U+ae34, U+b4dc-b4dd, U+b4e0, U+b514-b515, U+b518, U+c73c-c73d, U+c740, U+c774-c775, U+c778;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./brand-0.woff2) format('woff2');
+  unicode-range: U+2e, U+1100, U+1103, U+110b, U+1173, U+1175, U+11a8, U+11ab, U+3137, U+adf8-adf9, U+adfc, U+ae30-ae31, U+ae34, U+b4dc-b4dd, U+b4e0, U+b514-b515, U+b518, U+c73c-c73d, U+c740, U+c774-c775, U+c778;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./brand-0.woff2) format('woff2');
+  unicode-range: U+2e, U+1100, U+1103, U+110b, U+1173, U+1175, U+11a8, U+11ab, U+3137, U+adf8-adf9, U+adfc, U+ae30-ae31, U+ae34, U+b4dc-b4dd, U+b4e0, U+b514-b515, U+b518, U+c73c-c73d, U+c740, U+c774-c775, U+c778;
+}
+@font-face {
+  font-family: 'Gowun Dodum';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./brand-1.woff2) format('woff2');
+  unicode-range: U+2e, U+1100, U+1103, U+110b, U+1173, U+1175, U+11a8, U+11ab, U+3137, U+adf8-adf9, U+adfc, U+ae30-ae31, U+ae34, U+b4dc-b4dd, U+b4e0, U+b514-b515, U+b518, U+c73c-c73d, U+c740, U+c774-c775, U+c778;
+}
