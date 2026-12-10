@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSessionState } from '../../../hooks/useSessionState.js'
 import { getMetricDisplayValue, getTrendMetricOptions } from '../statisticsViewData.js'
 import { formatDate, formatNumber } from '../statisticsFormatters.js'
 import TrendChart from './TrendChart.jsx'
 
-function ExerciseProgressCard({ progress, period }) {
-  const [query, setQuery] = useState('')
-  const [selectedKey, setSelectedKey] = useState(progress[0]?.key ?? '')
+function ExerciseProgressCard({ progress, period, sessionKey }) {
+  const [query, setQuery] = useSessionState(`${sessionKey}:exercise:query`, '')
+  const [selectedKey, setSelectedKey] = useSessionState(`${sessionKey}:exercise:selected`, progress[0]?.key ?? '')
   const selected = progress.find((item) => item.key === selectedKey) ?? progress[0]
   const options = useMemo(() => progress.filter((item) => item.exerciseName.toLocaleLowerCase('ko').includes(query.trim().toLocaleLowerCase('ko'))), [progress, query])
-  const [metric, setMetric] = useState(selected ? getTrendMetricOptions(selected.recordingMethod)[0]?.id : '')
+  const [metric, setMetric] = useSessionState(`${sessionKey}:exercise:metric`, selected ? getTrendMetricOptions(selected.recordingMethod)[0]?.id : '')
   const metricOptions = selected ? getTrendMetricOptions(selected.recordingMethod) : []
   const currentMetric = metricOptions.some((item) => item.id === metric) ? metric : metricOptions[0]?.id
 

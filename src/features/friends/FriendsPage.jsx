@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import RefreshButton from '../../components/RefreshButton.jsx'
+import { useScreenRefresh } from '../../hooks/useScreenRefresh.js'
+import { useScrollRestoration } from '../../hooks/useScrollRestoration.js'
+import { useSessionState } from '../../hooks/useSessionState.js'
 import { useFriendStore } from './useFriendStore.js'
 
 function FriendAvatar({ name, index = 0 }) {
@@ -11,7 +15,9 @@ function EmptyState({ children }) {
 
 function FriendsPage({ authUser, onRoomInvitationAccepted }) {
   const store = useFriendStore(authUser)
-  const [codeInput, setCodeInput] = useState('')
+  useScrollRestoration(`friends:${authUser?.id ?? 'anonymous'}:scroll`, !store.loading)
+  const [codeInput, setCodeInput] = useSessionState(`friends:${authUser?.id ?? 'anonymous'}:search`, '')
+  const { refresh, refreshing, error: refreshError } = useScreenRefresh(store.actions.loadAll)
   const [copyStatus, setCopyStatus] = useState('')
 
   const search = async (event) => {
@@ -39,20 +45,13 @@ function FriendsPage({ authUser, onRoomInvitationAccepted }) {
     if (!result.error) await onRoomInvitationAccepted?.()
   }
 
-  if (store.loading) {
-    return <section className="page-section friends-page" aria-labelledby="friends-heading">
-      <p className="section-kicker">YOUR CREW</p>
-      <h1 className="page-title" id="friends-heading">친구목록</h1>
-      <p className="friend-loading" role="status">친구목록을 불러오고 있어요.</p>
-    </section>
-  }
-
   return <section className="page-section friends-page" aria-labelledby="friends-heading">
     <p className="section-kicker">YOUR CREW</p>
-    <h1 className="page-title" id="friends-heading">친구목록</h1>
+    <div className="page-heading-row"><h1 className="page-title" id="friends-heading">친구목록</h1><RefreshButton onRefresh={refresh} refreshing={refreshing || store.loading} /></div>
     <p className="page-description">친구 코드로 함께 운동할 사람을 찾아요.</p>
 
-    {store.error && <div className="friend-sync-error" role="alert">{store.error}<button type="button" onClick={store.actions.loadAll}>다시 시도</button></div>}
+    {store.loading && <p className="friend-loading" role="status">친구목록을 불러오고 있어요.</p>}
+    {(store.error || refreshError) && <div className="friend-sync-error" role="alert">{store.error || refreshError}<button type="button" onClick={refresh}>다시 시도</button></div>}
 
     <section className="my-friend-code-card" aria-labelledby="my-friend-code-heading">
       <div>

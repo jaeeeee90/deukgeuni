@@ -1,0 +1,25 @@
+.refresh-button {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid var(--border-soft, #29364f);
+  border-radius: 13px;
+  color: var(--text-secondary, #b8c6df);
+  background: var(--bg-card, #19243b);
+  cursor: pointer;
+}
+.refresh-button:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-surface, #1d2d49); }
+.refresh-button:focus-visible { outline: 2px solid #4d7aff; outline-offset: 3px; }
+.refresh-button:disabled { cursor: default; }
+.refresh-button.is-refreshing svg { animation: refresh-spin 0.85s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh-button.is-refreshing svg { animation-duration: 2s; } }
+.has-screen-refresh, .has-screen-refresh body { overscroll-behavior-y: contain; }
+.screen-heading-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.screen-heading-actions > :first-child { min-width: 0; }
+.screen-refresh-error { display: flex; align-items: center; gap: 8px; color: #ffb3a5; font-size: 12px; margin: 10px 0; }
+.screen-refresh-error button { flex-shrink: 0; color: inherit; border: 0; background: transparent; text-decoration: underline; }

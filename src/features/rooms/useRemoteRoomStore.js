@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
 import { mapDeletionError } from '../deletion/deletionPolicy.js'
 import { getFirstRpcRow } from '../invitations/invitationData.js'
 import { applyVirtualFriendStatus, normalizeRemoteRooms } from './remoteRoomData.js'
+import { createReadSync, subscribeScopedChanges } from './readSync.js'
+import { getLocalDateKey } from '../workouts/workoutData.js'
 
 const roomSelect = 'id,name,description,symbol,color,creator_id,created_at,updated_at,deleted_at,room_members(user_id,display_name,role,status)'
 
@@ -21,111 +23,89 @@ function mapRoomError(error) {
 
 export function useRemoteRoomStore(user) {
   const userId = user?.id ?? null
-  const [state, setState] = useState(() => ({ rooms: [], loading: Boolean(userId), saving: false, error: null }))
-  const requestInFlight = useRef(false)
-  const loadRequest = useRef({ id: 0, userId: null, promise: null })
+  const [state, setState] = useState(() => ({ scope: userId, rooms: [], loaded: false, loading: Boolean(userId), saving: false, error: null }))
+  const requestInFlight = useRef(null)
+  const sync = useMemo(() => createReadSync(userId), [userId])
+  const [entryIds, setEntryIds] = useState([])
 
   const loadRooms = useCallback(async (options = {}) => {
     if (!supabase || !userId) {
-      loadRequest.current = { id: loadRequest.current.id + 1, userId, promise: null }
-      setState({ rooms: [], loading: false, saving: false, error: null })
+      if (sync.isActive()) setState({ scope: userId, rooms: [], loaded: true, loading: false, saving: false, error: null })
       return { rooms: [], error: null }
     }
-
-    const force = options?.force === true
-    const previous = loadRequest.current
-    if (!force && previous.promise && previous.userId === userId) return previous.promise
-
-    const requestId = previous.id + 1
-    if (previous.userId !== userId) {
-      setState((current) => ({ ...current, rooms: [], loading: true, error: null }))
-    } else {
-      setState((current) => ({ ...current, loading: true, error: null }))
-    }
-
-    const promise = (async () => {
+    return sync.load(async (isCurrent) => {
+      setState((current) => current.scope === userId ? { ...current, loading: true, error: null } : { scope: userId, rooms: [], loaded: false, loading: true, saving: false, error: null })
       try {
-        const { data, error } = await supabase
-          .from('rooms')
-          .select(roomSelect)
-          .is('deleted_at', null)
-          .order('created_at', { ascending: false })
-
-        if (loadRequest.current.id !== requestId || loadRequest.current.userId !== userId) {
-          return { rooms: [], error: null, stale: true }
-        }
-        if (error) {
-          const message = mapRoomError(error)
-          setState((current) => ({ ...current, loading: false, error: message }))
-          return { rooms: [], error: message }
-        }
-
+        const { data, error } = await supabase.from('rooms').select(roomSelect)
+          .is('deleted_at', null).order('created_at', { ascending: false })
+        if (error) throw error
+        if (!isCurrent()) return { error: null, stale: true }
         const rooms = normalizeRemoteRooms(data)
         let displayRooms = rooms
-        if (rooms.length > 0) {
-          const { data: aiFriends, error: aiError } = await supabase
-            .from('room_ai_friends')
-            .select('room_id,enabled_since')
-            .in('room_id', rooms.map((room) => room.id))
-          if (!aiError) displayRooms = applyVirtualFriendStatus(rooms, aiFriends)
+        let entries = []
+        if (rooms.length) {
+          const ids = rooms.map((room) => room.id)
+          const [aiResult, entryResult] = await Promise.all([
+            supabase.from('room_ai_friends').select('room_id,enabled_since').in('room_id', ids),
+            supabase.from('workout_entries').select('id,room_id,exercise_name').in('room_id', ids).eq('workout_date', getLocalDateKey()),
+          ])
+          if (aiResult.error) throw aiResult.error
+          if (entryResult.error) throw entryResult.error
+          entries = entryResult.data ?? []
+          displayRooms = applyVirtualFriendStatus(rooms, aiResult.data).map((room) => ({
+            ...room, exercises: [...new Set(entries.filter((entry) => entry.room_id === room.id).map((entry) => entry.exercise_name))],
+          }))
         }
-        setState((current) => ({ ...current, rooms: displayRooms, loading: false, error: null }))
+        if (!isCurrent()) return { error: null, stale: true }
+        setEntryIds(entries.map((entry) => entry.id))
+        setState((current) => ({ ...current, rooms: displayRooms, loaded: true, loading: false, error: null }))
         return { rooms: displayRooms, error: null }
       } catch (error) {
-        if (loadRequest.current.id !== requestId || loadRequest.current.userId !== userId) {
-          return { rooms: [], error: null, stale: true }
-        }
+        if (!isCurrent()) return { error: null, stale: true }
         const message = mapRoomError(error)
-        setState((current) => ({ ...current, loading: false, error: message }))
-        return { rooms: [], error: message }
+        setState((current) => ({ ...current, loaded: true, loading: false, error: message }))
+        return { error: message }
       }
-    })()
+    }, options?.force === true)
+  }, [sync, userId])
 
-    loadRequest.current = { id: requestId, userId, promise }
-    promise.then(() => {
-      if (loadRequest.current.id === requestId && loadRequest.current.promise === promise) {
-        loadRequest.current = { id: requestId, userId, promise: null }
-      }
-    }, () => {})
-    return promise
-  }, [userId])
+  useLayoutEffect(() => {
+    sync.activate()
+    const timeoutId = setTimeout(() => { void loadRooms() }, 0)
+    return () => { clearTimeout(timeoutId); sync.dispose() }
+  }, [loadRooms, sync])
 
-  useEffect(() => {
-    let mounted = true
-    if (!supabase || !userId) return undefined
-
-    const timeoutId = setTimeout(() => {
-      if (mounted) void loadRooms()
-    }, 0)
-    return () => {
-      mounted = false
-      clearTimeout(timeoutId)
-    }
-  }, [loadRooms, userId])
-
+  const roomIdsKey = JSON.stringify(state.scope === userId ? state.rooms.map((room) => room.id).sort() : [])
+  const entryIdsKey = JSON.stringify(state.scope === userId ? entryIds.slice().sort() : [])
   useEffect(() => {
     if (!supabase || !userId) return undefined
-    const channel = supabase.channel(`rooms-list-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => { void loadRooms({ force: true }) })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_ai_friends' }, () => { void loadRooms({ force: true }) })
-      .subscribe()
-    return () => { void supabase.removeChannel(channel) }
-  }, [loadRooms, userId])
+    const ids = JSON.parse(roomIdsKey)
+    return subscribeScopedChanges(supabase, `rooms-list-${userId}`, [
+      { table: 'room_members', column: 'user_id', ids: [userId] },
+      { table: 'room_members', column: 'room_id', ids },
+      { table: 'rooms', column: 'id', ids },
+      { table: 'room_ai_friends', column: 'room_id', ids },
+      { table: 'workout_entries', column: 'room_id', ids, knownIds: JSON.parse(entryIdsKey) },
+    ], () => { void loadRooms({ force: true }) })
+  }, [entryIdsKey, loadRooms, roomIdsKey, userId])
 
   const runMutation = useCallback(async (operation) => {
     if (!supabase || !userId) return { error: '로그인 상태를 확인한 뒤 다시 시도해 주세요.' }
-    if (requestInFlight.current) return { error: '처리 중이에요. 잠시만 기다려 주세요.' }
+    if (requestInFlight.current?.scope === userId) return { error: '처리 중이에요. 잠시만 기다려 주세요.' }
 
-    requestInFlight.current = true
+    const mutation = { scope: userId }
+    requestInFlight.current = mutation
     setState((current) => ({ ...current, saving: true, error: null }))
     try {
       const result = await operation()
+      if (!sync.isActive()) return { error: null, stale: true }
       if (result.error) {
         const message = mapRoomError(result.error)
         setState((current) => ({ ...current, saving: false, error: message }))
         return { error: message }
       }
       const refreshed = await loadRooms({ force: true })
+      if (!sync.isActive()) return { error: null, stale: true }
       if (refreshed.error) {
         setState((current) => ({ ...current, saving: false, error: refreshed.error }))
         return { data: result.data ?? null, error: refreshed.error }
@@ -133,13 +113,14 @@ export function useRemoteRoomStore(user) {
       setState((current) => ({ ...current, saving: false, error: null }))
       return { data: result.data ?? null, error: null }
     } catch (error) {
+      if (!sync.isActive()) return { error: null, stale: true }
       const message = mapRoomError(error)
       setState((current) => ({ ...current, saving: false, error: message }))
       return { error: message }
     } finally {
-      requestInFlight.current = false
+      if (requestInFlight.current === mutation) requestInFlight.current = null
     }
-  }, [loadRooms, userId])
+  }, [loadRooms, sync, userId])
 
   const createRoom = useCallback((input) => runMutation(async () => {
     const { data, error } = await supabase.rpc('create_room_with_owner', {
@@ -186,9 +167,10 @@ export function useRemoteRoomStore(user) {
 
   return {
     actions: { createInvitation, createRoom, deleteRoom, loadRooms, updateRoom },
-    error: state.error,
-    loading: state.loading,
-    rooms: state.rooms,
-    saving: state.saving,
+    error: state.scope === userId ? state.error : null,
+    loaded: state.scope === userId && state.loaded,
+    loading: state.scope === userId ? state.loading : Boolean(userId),
+    rooms: state.scope === userId ? state.rooms : [],
+    saving: state.scope === userId && state.saving,
   }
 }

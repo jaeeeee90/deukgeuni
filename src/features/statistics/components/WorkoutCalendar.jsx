@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSessionState } from '../../../hooks/useSessionState.js'
 import { createMonthCalendar, toDateKey } from '../statisticsDates.js'
 import { formatDate, formatDistance, formatDuration, formatNumber, formatWeight } from '../statisticsFormatters.js'
 
@@ -21,9 +22,9 @@ function getDailyMetricLabels(metrics) {
   return labels
 }
 
-function WorkoutCalendar({ activeDates, dailyDetails, range, initialDate, onSelect }) {
-  const [month, setMonth] = useState((initialDate ?? toDateKey(new Date())).slice(0, 7))
-  const [selectedDate, setSelectedDate] = useState(null)
+function WorkoutCalendar({ activeDates, dailyDetails, range, initialDate, onSelect, sessionKey }) {
+  const [month, setMonth] = useSessionState(`${sessionKey}:calendar:month`, (initialDate ?? toDateKey(new Date())).slice(0, 7))
+  const [selectedDate, setSelectedDate] = useSessionState(`${sessionKey}:calendar:date`, null)
   const weeks = useMemo(() => createMonthCalendar(month, activeDates, range), [activeDates, month, range])
   const detail = dailyDetails.find((item) => item.date === selectedDate)
   const today = toDateKey(new Date())

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSessionState } from '../../../hooks/useSessionState.js'
 import { formatDistance, formatDuration, formatNumber, formatWeight } from '../statisticsFormatters.js'
 
 const metricOptions = [
@@ -28,8 +29,8 @@ function display(value, metric) {
   return `${formatNumber(value.value, 0)}세트`
 }
 
-function GroupMemberComparison({ members, currentUserId }) {
-  const [metric, setMetric] = useState('setCount')
+function GroupMemberComparison({ members, currentUserId, sessionKey }) {
+  const [metric, setMetric] = useSessionState(`${sessionKey}:members:metric`, 'setCount')
   const values = useMemo(() => members.map((member) => ({ member, result: metricValue(member, metric) })), [members, metric])
   const max = Math.max(...values.map(({ result }) => result.available ? result.value : 0), 0)
   return <section className="statistics-section" aria-labelledby="group-member-comparison-heading"><div className="statistics-section-heading"><div><p className="statistics-kicker">MEMBER COMPARISON</p><h2 id="group-member-comparison-heading">회원별 운동량 비교</h2></div><select className="statistics-inline-select" value={metric} onChange={(event) => setMetric(event.target.value)} aria-label="회원별 운동량 지표">{metricOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div><div className="member-comparison-list">{values.map(({ member, result }, index) => <div className="member-comparison-row" key={member.userId}><div className="member-comparison-name"><i style={{ background: colors[index % colors.length] }} /><span>{member.name}{member.userId === currentUserId && <em>나</em>}</span><b>{display(result, metric)}</b></div><div className="member-comparison-track"><i style={{ width: result.available && max ? `${result.value / max * 100}%` : '0%', background: colors[index % colors.length] }} /></div></div>)}</div></section>

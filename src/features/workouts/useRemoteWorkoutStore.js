@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
 import { mapDeletionError } from '../deletion/deletionPolicy.js'
 import {
@@ -6,6 +6,7 @@ import {
   createInitialWorkoutState,
 } from './workoutData.js'
 import { normalizeRemoteWorkoutData } from './remoteWorkoutData.js'
+import { createReadSync, subscribeScopedChanges } from '../rooms/readSync.js'
 
 const entrySelect = 'id,room_id,workout_date,exercise_id,exercise_name,exercise_categories,recording_method,created_by,workout_sets(id,user_id,set_order,recorded_order,recording_method,weight,reps,duration_seconds,duration_minutes,distance_km,created_at)'
 
@@ -43,60 +44,76 @@ function updatePayload(method, input) {
 }
 
 export function useRemoteWorkoutStore(roomId, userId) {
+  const scope = `${userId ?? ''}:${roomId ?? ''}`
   const [state, setState] = useState(createInitialWorkoutState)
-  const [loading, setLoading] = useState(Boolean(roomId && userId))
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(null)
+  const [status, setStatus] = useState(() => ({ scope, loading: Boolean(roomId && userId), loaded: false, saving: false, error: null }))
   const stateRef = useRef(state)
-  const requestInFlight = useRef(false)
-  const loadRequestId = useRef(0)
+  const requestInFlight = useRef(null)
+  const sync = useMemo(() => createReadSync(scope), [scope])
+  const [readScope, setReadScope] = useState(scope)
 
   useEffect(() => {
     stateRef.current = state
   }, [state])
 
-  const loadRoomData = useCallback(async () => {
+  const loadRoomData = useCallback(async (options = {}) => {
     if (!supabase || !roomId || !userId) {
       const empty = createInitialWorkoutState()
-      stateRef.current = empty
-      setState(empty)
-      setLoading(false)
+      if (sync.isActive()) {
+        stateRef.current = empty
+        setState(empty)
+        setReadScope(scope)
+        setStatus({ scope, loading: false, loaded: true, saving: false, error: null })
+      }
       return { error: null }
     }
 
-    const requestId = loadRequestId.current + 1
-    loadRequestId.current = requestId
-    setLoading(true)
-    setError(null)
-    try {
-      const [entriesResult, attendanceResult] = await Promise.all([
-        supabase.from('workout_entries').select(entrySelect).eq('room_id', roomId).order('workout_date', { ascending: false }),
-        supabase.from('workout_attendance').select('room_id,user_id,attendance_date,status').eq('room_id', roomId),
-      ])
-      if (requestId !== loadRequestId.current) return { error: null, stale: true }
-      if (entriesResult.error) throw entriesResult.error
-      if (attendanceResult.error) throw attendanceResult.error
-      const nextState = normalizeRemoteWorkoutData({ entries: entriesResult.data, attendance: attendanceResult.data })
-      stateRef.current = nextState
-      setState(nextState)
-      setLoading(false)
-      return { error: null }
-    } catch (loadError) {
-      if (requestId !== loadRequestId.current) return { error: null, stale: true }
-      const message = mapWorkoutError(loadError)
-      setLoading(false)
-      setError(message)
-      return { error: message }
-    }
-  }, [roomId, userId])
+    return sync.load(async (isCurrent) => {
+      setStatus((current) => current.scope === scope ? { ...current, loading: true, error: null } : { scope, loading: true, loaded: false, saving: false, error: null })
+      try {
+        const [entriesResult, attendanceResult] = await Promise.all([
+          supabase.from('workout_entries').select(entrySelect).eq('room_id', roomId).order('workout_date', { ascending: false }),
+          supabase.from('workout_attendance').select('room_id,user_id,attendance_date,status').eq('room_id', roomId),
+        ])
+        if (!isCurrent()) return { error: null, stale: true }
+        if (entriesResult.error) throw entriesResult.error
+        if (attendanceResult.error) throw attendanceResult.error
+        const nextState = normalizeRemoteWorkoutData({ entries: entriesResult.data, attendance: attendanceResult.data })
+        stateRef.current = nextState
+        setReadScope(scope)
+        setState(nextState)
+        setStatus((current) => ({ ...current, loaded: true, loading: false, error: null }))
+        return { error: null }
+      } catch (loadError) {
+        if (!isCurrent()) return { error: null, stale: true }
+        const message = mapWorkoutError(loadError)
+        setStatus((current) => ({ ...current, loaded: true, loading: false, error: message }))
+        return { error: message }
+      }
+    }, options.force !== false)
+  }, [roomId, scope, sync, userId])
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => { void loadRoomData() }, 0)
+  useLayoutEffect(() => {
+    sync.activate()
+    const timeoutId = setTimeout(() => { void loadRoomData({ force: false }) }, 0)
     return () => {
       clearTimeout(timeoutId)
-      loadRequestId.current += 1
+      sync.dispose()
     }
-  }, [loadRoomData])
+  }, [loadRoomData, sync])
+
+  const entryIdsKey = JSON.stringify(readScope === scope ? state.exercises.map((entry) => entry.id).sort() : [])
+  const setIdsKey = JSON.stringify(readScope === scope ? state.sets.map((set) => set.id).sort() : [])
+  useEffect(() => {
+    if (!supabase || !roomId || !userId) return undefined
+    return subscribeScopedChanges(supabase, `workouts-${userId}-${roomId}`, [
+      { table: 'workout_entries', column: 'room_id', ids: [roomId], knownIds: JSON.parse(entryIdsKey) },
+      { table: 'workout_attendance', column: 'room_id', ids: [roomId] },
+      { table: 'room_members', column: 'room_id', ids: [roomId] },
+      { table: 'room_ai_friends', column: 'room_id', ids: [roomId] },
+      { table: 'workout_sets', column: 'entry_id', ids: JSON.parse(entryIdsKey), knownIds: JSON.parse(setIdsKey) },
+    ], () => { void loadRoomData() })
+  }, [entryIdsKey, loadRoomData, roomId, setIdsKey, userId])
 
   const refresh = useCallback(async () => {
     const result = await loadRoomData()
@@ -105,29 +122,32 @@ export function useRemoteWorkoutStore(roomId, userId) {
 
   const runMutation = useCallback(async (operation) => {
     if (!supabase || !roomId || !userId) return { error: '로그인 상태와 운동방을 확인해 주세요.' }
-    if (requestInFlight.current) return { error: '처리 중이에요. 잠시만 기다려 주세요.' }
-    requestInFlight.current = true
-    setSaving(true)
-    setError(null)
+    if (requestInFlight.current?.scope === scope) return { error: '처리 중이에요. 잠시만 기다려 주세요.' }
+    const mutation = { scope }
+    requestInFlight.current = mutation
+    setStatus((current) => ({ ...current, scope, saving: true, error: null }))
     try {
       const result = await operation()
+      if (!sync.isActive()) return { error: null, stale: true }
       if (result.error) {
         const message = mapWorkoutError(result.error)
-        setError(message)
+        setStatus((current) => ({ ...current, error: message }))
         return { error: message }
       }
       await refresh()
+      if (!sync.isActive()) return { error: null, stale: true }
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('deukgeuni:refresh'))
       return { data: result.data ?? null, error: null }
     } catch (mutationError) {
+      if (!sync.isActive()) return { error: null, stale: true }
       const message = mapWorkoutError(mutationError)
-      setError(message)
+      setStatus((current) => ({ ...current, error: message }))
       return { error: message }
     } finally {
-      setSaving(false)
-      requestInFlight.current = false
+      if (sync.isActive()) setStatus((current) => ({ ...current, saving: false }))
+      if (requestInFlight.current === mutation) requestInFlight.current = null
     }
-  }, [refresh, roomId, userId])
+  }, [refresh, roomId, scope, sync, userId])
 
   const addExercise = useCallback((targetRoomId, date, exerciseId, exercise) => runMutation(async () => {
     const { data, error: insertError } = await supabase
@@ -209,10 +229,11 @@ export function useRemoteWorkoutStore(roomId, userId) {
 
   return {
     actions: useMemo(() => ({ addCustomExercise, addExercise, addSet, loadRoomData, removeExercise, removeRoomData: () => ({ error: null }), removeSet, setAttendance, updateSet }), [addCustomExercise, addExercise, addSet, loadRoomData, removeExercise, removeSet, setAttendance, updateSet]),
-    error,
-    loading,
-    saving,
-    state,
-    storageError: error,
+    error: status.scope === scope ? status.error : null,
+    loaded: status.scope === scope && status.loaded,
+    loading: status.scope === scope ? status.loading : Boolean(roomId && userId),
+    saving: status.scope === scope && status.saving,
+    state: readScope === scope ? state : createInitialWorkoutState(),
+    storageError: status.scope === scope ? status.error : null,
   }
 }

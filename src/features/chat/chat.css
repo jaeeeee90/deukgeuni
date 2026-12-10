@@ -9,11 +9,13 @@
   color: var(--color-text, #f6f8fb);
 }
 .room-chat-header { padding: 18px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(10, 28, 49, .96); }
-.room-chat-header .back-button { margin-bottom: 18px; }
+.room-chat-header__actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.room-chat-header__actions > button { min-height: 44px; min-width: 44px; flex-shrink: 0; }
+.room-chat-header .back-button { margin-bottom: 0; }
 .room-chat-header h1 { margin: 3px 0 2px; font-size: 1.3rem; }
 .room-chat-header span { color: var(--color-muted, #99a9bd); font-size: .82rem; }
 .room-chat-header .section-kicker { margin: 0; }
-.chat-message-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 16px 14px; overscroll-behavior: contain; }
+.chat-message-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-anchor: none; padding: 18px 16px 14px; overscroll-behavior: contain; }
 .chat-load-older { display: block; margin: 0 auto 18px; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 8px 14px; color: #dfe9f5; background: rgba(255,255,255,.06); font-size: .78rem; }
 .chat-date-divider { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; color: #92a5bc; font-size: .73rem; }
 .chat-date-divider::before, .chat-date-divider::after { content: ''; height: 1px; flex: 1; background: rgba(255,255,255,.08); }
@@ -34,7 +36,7 @@
 .chat-input__row { display: flex; gap: 8px; max-width: 720px; margin: 0 auto; }
 .chat-input input { min-width: 0; flex: 1; border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 11px 15px; color: #f5f8fc; background: #10263e; font: inherit; font-size: 16px; outline: none; }
 .chat-input input:focus { border-color: #8bd8bc; }
-.chat-input button { width: 42px; height: 42px; border: 0; border-radius: 50%; color: #071426; background: #9de1c4; font-size: 1.25rem; font-weight: 700; }
+.chat-input button { width: 44px; height: 44px; border: 0; border-radius: 50%; color: #071426; background: #9de1c4; font-size: 1.25rem; font-weight: 700; }
 .chat-input button:disabled { opacity: .45; }
 .chat-input .field-error { max-width: 720px; margin: 5px auto 0; padding-left: 15px; color: #ffb4a9; font-size: .75rem; }
 .chat-error { margin: 10px 16px 0; border-radius: 10px; padding: 10px 12px; color: #ffd6cf; background: rgba(166, 67, 62, .18); font-size: .8rem; }

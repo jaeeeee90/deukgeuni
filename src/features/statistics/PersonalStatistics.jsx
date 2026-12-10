@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSessionState } from '../../hooks/useSessionState.js'
 import { formatDistance, formatDuration, formatNumber, formatWeight } from './statisticsFormatters.js'
 import { getWeeklyAverageDays } from './statisticsViewData.js'
 import StatSummaryCard from './components/StatSummaryCard.jsx'
@@ -20,7 +21,7 @@ function getOverallMetricOptions(metrics) {
 
 function PersonalStatistics({ stats }) {
   const { personal, personalAllTime, period, range } = stats
-  const [trendMetric, setTrendMetric] = useState('setCount')
+  const [trendMetric, setTrendMetric] = useSessionState(`${stats.sessionKey}:personal:trendMetric`, 'setCount')
   const metricOptions = useMemo(() => getOverallMetricOptions(personal.summary.metrics), [personal.summary.metrics])
   const selectedMetric = metricOptions.some((item) => item.id === trendMetric) ? trendMetric : metricOptions[0].id
   const selectedMetricOption = metricOptions.find((item) => item.id === selectedMetric)
@@ -38,10 +39,10 @@ function PersonalStatistics({ stats }) {
       <StatSummaryCard label="주간 평균" value={`${formatNumber(weeklyAverage, 1)}일`} detail="선택 기간 기준" />
     </section>
     {(totalReps > 0 || totalDurationSeconds > 0 || totalDistance > 0) && <section className="statistics-mini-metrics" aria-label="기록 방식별 운동량"><div><span>총 반복</span><b>{formatNumber(totalReps, 0)}회</b></div><div><span>총 운동 시간</span><b>{formatDuration(totalDurationSeconds)}</b></div><div><span>총 운동 거리</span><b>{formatDistance(totalDistance)}</b></div></section>}
-    <WorkoutCalendar activeDates={personal.calendarDates} dailyDetails={personal.dailyDetails} initialDate={range.endDate} range={range} />
+    <WorkoutCalendar sessionKey={`${stats.sessionKey}:personal`} activeDates={personal.calendarDates} dailyDetails={personal.dailyDetails} initialDate={range.endDate} range={range} />
     <section className="statistics-section" aria-labelledby="trend-heading"><div className="statistics-section-heading"><div><p className="statistics-kicker">WORKOUT TREND</p><h2 id="trend-heading">운동량 추이</h2></div><select className="statistics-inline-select" value={selectedMetric} onChange={(event) => setTrendMetric(event.target.value)} aria-label="운동량 추이 지표">{metricOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></div><TrendChart metric={selectedMetric} period={period} points={personal.setTrend} unit={selectedMetricOption?.unit === '시간' ? '' : selectedMetricOption?.unit} /></section>
     <VolumeBreakdown distribution={personal.bodyPartDistribution} />
-    <ExerciseProgressCard period={period} progress={personal.exerciseProgress} />
+    <ExerciseProgressCard sessionKey={`${stats.sessionKey}:personal`} period={period} progress={personal.exerciseProgress} />
     <section className="statistics-streak-grid" aria-label="연속 운동 기록"><StatSummaryCard label="현재 연속 운동" value={`${formatNumber(personalAllTime.streaks.current, 0)}일`} detail="전체 기간 기준" /><StatSummaryCard label="최장 연속 운동" value={`${formatNumber(personalAllTime.streaks.longest, 0)}일`} detail="전체 기간 기준" /></section>
     <PersonalRecords records={personalAllTime.prs} />
     {!stats.roomId && <RoomStatistics rooms={personal.roomStats} />}

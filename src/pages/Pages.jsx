@@ -7,8 +7,11 @@ import FriendsFeaturePage from '../features/friends/FriendsPage.jsx'
 import StatisticsFeaturePage from '../features/statistics/StatisticsPage.jsx'
 import { isAnonymousUser } from '../features/auth/authData.js'
 import { roomIconOptions } from '../features/rooms/roomData.js'
+import RefreshButton from '../components/RefreshButton.jsx'
+import { useScreenRefresh } from '../hooks/useScreenRefresh.js'
 
 export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, roomError, roomLoading, rooms }) {
+  const { refresh, refreshing, error } = useScreenRefresh(() => onRetryRooms?.({ force: true }))
   return (
     <>
       <header className="welcome-header">
@@ -26,9 +29,11 @@ export function HomePage({ displayName, onNavigate, onOpenRoom, onRetryRooms, ro
           <div>
             <h2 id="rooms-heading">내 운동방 <span>{rooms.length}</span></h2>
           </div>
+          <RefreshButton onRefresh={refresh} refreshing={refreshing || roomLoading} />
         </div>
         {roomLoading && <p className="room-sync-note" role="status">온라인 운동방을 불러오고 있어요.</p>}
         {roomError && <div className="room-sync-error" role="alert"><span>{roomError}</span><button type="button" onClick={onRetryRooms}>다시 시도</button></div>}
+        {error && !roomError && <div className="screen-refresh-error" role="alert"><span>{error}</span><button type="button" onClick={refresh}>다시 시도</button></div>}
         {rooms.length === 0 && !roomLoading ? <div className="empty-room-state">
           <span className="empty-workout-icon" aria-hidden="true">🌱</span>
           <p>아직 운동방이 없어요.</p>

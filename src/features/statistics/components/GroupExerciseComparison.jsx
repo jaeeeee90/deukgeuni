@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSessionState } from '../../../hooks/useSessionState.js'
 import { formatDate, formatDistance, formatDuration, formatNumber, formatReps, formatWeight } from '../statisticsFormatters.js'
 import { getTrendMetricOptions, selectTrendValue } from '../statisticsViewData.js'
 import MultiSeriesTrendChart from './MultiSeriesTrendChart.jsx'
@@ -16,14 +17,14 @@ function secondaryValue(record) {
   return record?.metric === 'distanceKm' && record.maxDurationMinutes ? `최장 시간 ${formatDuration(record.maxDurationMinutes * 60)}` : null
 }
 
-function GroupExerciseComparison({ exercises, period }) {
-  const [query, setQuery] = useState('')
-  const [selectedKey, setSelectedKey] = useState(exercises[0]?.key ?? '')
-  const [visibleMembers, setVisibleMembers] = useState(null)
+function GroupExerciseComparison({ exercises, period, sessionKey }) {
+  const [query, setQuery] = useSessionState(`${sessionKey}:exercise:query`, '')
+  const [selectedKey, setSelectedKey] = useSessionState(`${sessionKey}:exercise:selected`, exercises[0]?.key ?? '')
+  const [visibleMembers, setVisibleMembers] = useSessionState(`${sessionKey}:exercise:members`, null)
   const selected = exercises.find((item) => item.key === selectedKey) ?? exercises[0]
   const options = useMemo(() => exercises.filter((item) => item.exerciseName.toLocaleLowerCase('ko').includes(query.trim().toLocaleLowerCase('ko'))), [exercises, query])
   const metricOptions = selected ? getTrendMetricOptions(selected.recordingMethod) : []
-  const [metric, setMetric] = useState(metricOptions[0]?.id ?? '')
+  const [metric, setMetric] = useSessionState(`${sessionKey}:exercise:metric`, metricOptions[0]?.id ?? '')
   const currentMetric = metricOptions.some((item) => item.id === metric) ? metric : metricOptions[0]?.id
   const selectedMemberIds = visibleMembers ?? selected?.members.map((member) => member.userId) ?? []
   const series = selected?.members.filter((member) => selectedMemberIds.includes(member.userId)).map((member) => ({ ...member, trend: member.trend.map((point) => ({ date: point.date, value: selectTrendValue(point, currentMetric) })) })) ?? []

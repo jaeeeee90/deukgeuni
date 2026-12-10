@@ -25,6 +25,9 @@ import { useRemoteRoomStore } from './features/rooms/useRemoteRoomStore.js'
 import WorkoutRoomPage from './features/workouts/WorkoutRoomPage.jsx'
 import { useWorkoutStore } from './features/workouts/useWorkoutStore.js'
 import { useRemoteWorkoutStore } from './features/workouts/useRemoteWorkoutStore.js'
+import { useSessionState } from './hooks/useSessionState.js'
+import { normalizeNavigation } from './hooks/refreshState.js'
+import { useScrollRestoration } from './hooks/useScrollRestoration.js'
 import './App.css'
 
 const pages = {
@@ -78,10 +81,13 @@ function getInitialPendingInviteToken() {
 }
 
 function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pendingInviteToken }) {
-  const [activeScreen, setActiveScreen] = useState('home')
-  const [selectedRoomId, setSelectedRoomId] = useState(null)
-  const [currentUserId, setCurrentUserId] = useState(initialCurrentUserId)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [navigation, setNavigation] = useSessionState(`deukgeuni:navigation:${authUser.id}`, () => normalizeNavigation(null))
+  const { screen: activeScreen, roomId: selectedRoomId, chat: chatOpen } = normalizeNavigation(navigation)
+  const setActiveScreen = (screen) => setNavigation((current) => ({ ...current, screen }))
+  const setSelectedRoomId = (roomId) => setNavigation((current) => ({ ...current, roomId }))
+  const setChatOpen = (chat) => setNavigation((current) => ({ ...current, chat }))
+  const [currentUserId, setCurrentUserId] = useSessionState(`deukgeuni:record-user:${authUser.id}`, initialCurrentUserId)
+  const [navigationNotice, setNavigationNotice] = useState('')
   const { state: roomState, actions: roomActions } = useRoomStore()
   const remoteRoomStore = useRemoteRoomStore(authUser)
   const { state: workoutState, actions: workoutActions, storageError } = useWorkoutStore()
@@ -98,6 +104,15 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
   const activeWorkoutActions = selectedRoom?.source === 'remote' ? remoteWorkoutStore.actions : workoutActions
   const activeWorkoutError = selectedRoom?.source === 'remote' ? remoteWorkoutStore.error : storageError
   const activeWorkoutBusy = selectedRoom?.source === 'remote' && (remoteWorkoutStore.loading || remoteWorkoutStore.saving)
+  useScrollRestoration(`${authUser.id}:${selectedRoomId ?? activeScreen}`, !chatOpen && (selectedRoomId ? Boolean(selectedRoom) && !remoteWorkoutStore.loading : ['home', 'create', 'settings'].includes(activeScreen) && !remoteRoomStore.loading))
+  useEffect(() => {
+    if (!selectedRoomId || selectedRoom || remoteRoomStore.loading || remoteRoomStore.error) return undefined
+    const timer = setTimeout(() => {
+      setNavigation({ screen: 'home', roomId: null, chat: false })
+      setNavigationNotice('운동방이 삭제되었거나 접근할 수 없어 운동방 목록으로 이동했어요.')
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [selectedRoomId, selectedRoom, remoteRoomStore.loading, remoteRoomStore.error, setNavigation])
   const currentUser = allRooms
     .flatMap((room) => room.members)
     .find((member) => member.id === currentUserId)
@@ -182,12 +197,14 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
   return (
     <div className={`app-shell${chatOpen ? ' app-shell--chat' : ''}`}>
       <main className={`main-content${chatOpen ? ' main-content--chat' : ''}`}>
+        {navigationNotice && <p className="room-sync-note" role="status">{navigationNotice}</p>}
         {selectedRoom ? (
           <WorkoutRoomPage
+            key={selectedRoom.id}
             authUser={authUser}
             displayName={getDisplayName(authProfile, authUser)}
             actions={activeWorkoutActions}
-            currentUserId={currentUserId}
+            currentUserId={selectedRoom.source === 'remote' ? authUser.id : currentUserId}
             initialChatOpen={chatOpen}
             onBack={() => { setSelectedRoomId(null); setChatOpen(false) }}
             onChatChange={setChatOpen}
@@ -199,7 +216,16 @@ function AuthenticatedApp({ authProfile, authUser, onClearInvite, onSignOut, pen
             state={activeWorkoutState}
             storageError={activeWorkoutError}
             workoutBusy={activeWorkoutBusy}
+            onRefresh={async () => {
+              const results = await Promise.all([
+                remoteRoomStore.actions.loadRooms({ force: true }),
+                selectedRoom.source === 'remote' ? activeWorkoutActions.loadRoomData() : Promise.resolve({ error: null }),
+              ])
+              return { error: results.find((result) => result?.error)?.error ?? null }
+            }}
           />
+        ) : selectedRoomId ? (
+          <section className="page-section" aria-live="polite"><p>운동방과 접근 권한을 확인하고 있어요.</p>{remoteRoomStore.error && <div className="room-sync-error" role="alert"><span>{remoteRoomStore.error}</span><button type="button" onClick={() => remoteRoomStore.actions.loadRooms({ force: true })}>다시 시도</button></div>}</section>
         ) : (
           <Page
             authUser={authUser}
@@ -258,7 +284,7 @@ function App() {
   if (!auth.user || auth.profileError || !auth.isConfigured) {
     return <AuthPage auth={auth} invitePending={pendingInviteToken !== null} />
   }
-  return <AuthenticatedApp authProfile={auth.profile} authUser={auth.user} onClearInvite={clearInvite} onSignOut={auth.signOut} pendingInviteToken={pendingInviteToken} />
+  return <AuthenticatedApp key={auth.user.id} authProfile={auth.profile} authUser={auth.user} onClearInvite={clearInvite} onSignOut={auth.signOut} pendingInviteToken={pendingInviteToken} />
 }
 
 export default App

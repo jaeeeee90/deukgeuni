@@ -503,6 +503,17 @@
   letter-spacing: -1px;
 }
 
+.page-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-heading-row > .page-title {
+  min-width: 0;
+}
+
 .page-description {
   margin: 8px 0 24px;
   color: var(--text-secondary);
