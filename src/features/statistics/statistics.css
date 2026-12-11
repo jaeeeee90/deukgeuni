@@ -13,6 +13,37 @@
   margin: 0;
 }
 
+.ai-workout-report {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 15px;
+  background: var(--bg-surface);
+}
+
+.ai-workout-report__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-workout-report__heading h2 { margin: 0; font-size: 17px; }
+.ai-workout-report__heading button {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-primary);
+  background: var(--brand-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ai-workout-report__heading button:disabled { opacity: .6; cursor: wait; }
+.ai-workout-report__sections { display: grid; gap: 14px; }
+.ai-workout-report__sections h3 { margin: 0 0 6px; font-size: 14px; }
+.ai-workout-report__sections p { margin: 0; white-space: pre-wrap; line-height: 1.8; font-size: 13px; overflow-wrap: anywhere; }
+
 .statistics-tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

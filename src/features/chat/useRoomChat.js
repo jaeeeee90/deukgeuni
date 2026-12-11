@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient.js'
 import { CHAT_PAGE_SIZE, normalizeMessage, normalizeMessageInput, normalizeMessages } from './chatData.js'
 import { applyChatPage, createChatRequestQueue, mergeChatMessages } from './chatRefreshState.js'
+import { createEventPayload, aiErrorMessage } from '../ai/aiRequests.js'
+import { invokeAi } from '../ai/aiTransport.js'
+import { clearFailedAiEvent, readFailedAiEvent, saveFailedAiEvent } from '../ai/aiRetryStore.js'
 
 function mapChatError(error) {
   const message = String(error?.message ?? error ?? '').toLowerCase()
@@ -13,13 +16,15 @@ function mapChatError(error) {
 
 const emptySnapshot = (roomId, userId) => ({ roomId, userId, messages: [], hasMore: false, initialized: false, kind: 'latest' })
 
-export function useRoomChat(roomId, userId) {
+export function useRoomChat(roomId, userId, aiJoined = false) {
   const [snapshot, setSnapshot] = useState(() => emptySnapshot(roomId, userId))
   const [loading, setLoading] = useState(Boolean(roomId && userId))
   const [loadingOlder, setLoadingOlder] = useState(false)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [realtimeError, setRealtimeError] = useState('')
+  const [aiFailedEvent, setAiFailedEvent] = useState(null)
+  const [aiBusy, setAiBusy] = useState(false)
   const scopeRef = useRef(null)
   const { messages, hasMore, kind } = snapshot.roomId === roomId && snapshot.userId === userId ? snapshot : emptySnapshot(roomId, userId)
   const messageIds = useMemo(() => new Set(messages.map((message) => message.id)), [messages])
@@ -28,6 +33,27 @@ export function useRoomChat(roomId, userId) {
     const scope = scopeRef.current
     if (!scope?.active || scope.roomId !== roomId || scope.userId !== userId) return Promise.resolve({ error: null, stale: true })
     return scope.request(older ? 'older' : 'latest', { queueLatest })
+  }, [roomId, userId])
+
+  const requestAi = useCallback(async (eventId) => {
+    const scope = scopeRef.current
+    const payload = createEventPayload('chat', roomId, eventId)
+    if (!payload || !scope?.active || scope.roomId !== roomId || scope.userId !== userId) return
+    const retryScope = { userId, roomId, kind: 'chat' }
+    setAiBusy(true)
+    try {
+      await invokeAi(supabase, payload)
+      clearFailedAiEvent(globalThis.window?.localStorage, retryScope, eventId)
+      if (scope.active && scopeRef.current === scope) {
+        setAiFailedEvent(null)
+        void scope.request('latest', { queueLatest: true })
+      }
+    } catch (error) {
+      saveFailedAiEvent(globalThis.window?.localStorage, retryScope, eventId)
+      if (scope.active && scopeRef.current === scope) setAiFailedEvent({ eventId, message: aiErrorMessage(error) })
+    } finally {
+      if (scope.active && scopeRef.current === scope) setAiBusy(false)
+    }
   }, [roomId, userId])
 
   useEffect(() => {
@@ -42,6 +68,8 @@ export function useRoomChat(roomId, userId) {
     setSnapshot(scope.snapshot)
     setError('')
     setRealtimeError('')
+    const failedId = readFailedAiEvent(globalThis.window?.localStorage, { userId, roomId, kind: 'chat' })
+    setAiFailedEvent(failedId ? { eventId: failedId, message: 'AI 답변이 중단됐어요. 다시 시도해 주세요.' } : null)
     setLoadingOlder(false)
     setSending(false)
     setLoading(Boolean(supabase && roomId && userId))
@@ -112,6 +140,7 @@ export function useRoomChat(roomId, userId) {
       if (!isCurrent()) return { error: '운동방이 변경되었어요. 대화를 다시 확인해 주세요.', stale: true }
       if (insertError) throw insertError
       scope.append(normalizeMessage(data), 'send')
+      if (aiJoined) void requestAi(data.id)
       return { error: null }
     } catch (sendError) {
       const message = mapChatError(sendError)
@@ -121,10 +150,10 @@ export function useRoomChat(roomId, userId) {
       scope.sending = false
       if (isCurrent()) setSending(false)
     }
-  }, [roomId, userId])
+  }, [aiJoined, requestAi, roomId, userId])
 
   return {
-    actions: { loadMessages, loadOlder: () => loadMessages({ older: true }), sendMessage },
-    error, hasMore, loading, loadingOlder, messageIds, messages, realtimeError, sending, changeKind: kind,
+    actions: { loadMessages, loadOlder: () => loadMessages({ older: true }), sendMessage, retryAi: () => aiFailedEvent && requestAi(aiFailedEvent.eventId) },
+    aiBusy, aiFailedEvent, error, hasMore, loading, loadingOlder, messageIds, messages, realtimeError, sending, changeKind: kind,
   }
 }

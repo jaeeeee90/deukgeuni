@@ -23,6 +23,8 @@ test('Realtime 중복 메시지를 ID 기준으로 한 번만 유지한다', () 
   assert.deepEqual(result.map((message) => message.id), ['m1', 'm2'])
 })
 
-test('기존 AI 발신 메시지는 채팅 데이터에서 제외한다', () => {
-  assert.equal(normalizeMessages([{ id: 'ai-1', room_id: 'r1', sender_type: 'ai', content: '예전 답변', created_at: '2026-12-07T10:00:00Z' }]).length, 0)
+test('저장된 AI 친구 답변을 채팅에 표시한다', () => {
+  assert.deepEqual(normalizeMessages([{ id: 'ai-1', room_id: 'r1', sender_type: 'ai', sender_agent_id: 'ai-deukgeuni', content: '같이 운동하자!', created_at: '2026-12-07T10:00:00Z' }]), [{
+    id: 'ai-1', roomId: 'r1', senderType: 'ai', senderUserId: null, senderAgentId: 'ai-deukgeuni', content: '같이 운동하자!', createdAt: '2026-12-07T10:00:00Z',
+  }])
 })

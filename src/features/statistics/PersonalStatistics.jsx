@@ -9,6 +9,7 @@ import VolumeBreakdown from './components/VolumeBreakdown.jsx'
 import ExerciseProgressCard from './components/ExerciseProgressCard.jsx'
 import PersonalRecords from './components/PersonalRecords.jsx'
 import RoomStatistics from './components/RoomStatistics.jsx'
+import AiWorkoutReport from './components/AiWorkoutReport.jsx'
 
 function getOverallMetricOptions(metrics) {
   const options = [{ id: 'setCount', label: '세트 수', unit: '세트' }]
@@ -32,6 +33,7 @@ function PersonalStatistics({ stats }) {
   const totalDistance = metrics['duration-distance'].totalDistanceKm
 
   return <div className="personal-statistics" aria-busy={stats.loading}>
+    <AiWorkoutReport key={`${stats.sessionKey}:personal:${stats.roomId ?? 'all'}:${range.startDate ?? 'all'}:${range.endDate}`} scope="personal" roomId={stats.roomId} range={range} userId={stats.userId} />
     <section className="statistics-summary-grid" aria-label="운동 요약">
       <StatSummaryCard label="운동 일수" value={`${formatNumber(personal.summary.workoutDays, 0)}일`} />
       <StatSummaryCard label="총 운동 세트" value={`${formatNumber(personal.summary.setCount, 0)}세트`} />

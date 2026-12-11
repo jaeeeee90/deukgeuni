@@ -67,5 +67,6 @@ export function useStatisticsStore(user, options = {}) {
     rooms: visibleData.rooms,
     sessionKey,
     tab,
+    userId,
   }
 }

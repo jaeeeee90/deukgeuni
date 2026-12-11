@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseAiFriendReply } from './aiFriend.js'
+import { buildAiFriendRequest, parseAiFriendReply } from './aiFriend.js'
+
+test('builds strict OpenAI structured output for chat and set events', () => {
+  const chat = buildAiFriendRequest({ event: 'chat', message: '안녕' })
+  assert.equal(chat.input[1].role, 'user')
+  assert.equal(JSON.parse(chat.input[1].content).message, '안녕')
+  assert.equal(chat.text.format.type, 'json_schema')
+  assert.equal(chat.text.format.strict, true)
+  assert.deepEqual(chat.text.format.schema.required, ['message', 'set'])
+  assert.equal(chat.text.format.schema.properties.set.type, 'null')
+  const set = buildAiFriendRequest({ event: 'set', set: { recording_method: 'reps', reps: 8 } })
+  assert.deepEqual(set.text.format.schema.properties.set.required, ['reps'])
+  assert.equal(set.text.format.schema.properties.set.additionalProperties, false)
+  assert.deepEqual(set.text.format.schema.properties.set.properties.reps, { type: 'integer' })
+})
 
 for (const [method, set] of Object.entries({ 'weight-reps': { weight: 30, reps: 8 }, reps: { reps: 7 }, duration: { duration_seconds: 20 }, 'duration-distance': { duration_minutes: 3, distance_km: 0.4 } })) {
   test(`validates ${method} without transferring exercise identity from the model`, () => {
